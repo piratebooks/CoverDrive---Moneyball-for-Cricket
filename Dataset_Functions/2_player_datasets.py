@@ -20,7 +20,7 @@ for info_file in bbb_base_path.rglob("*_info.csv"):
     with open(info_file, "r", encoding="utf-8") as f:
         reader = csv.reader(f)
         for row in reader:
-            if (len(row) <= 5 and row[0] == "info" and
+            if (len(row) == 5 and row[0] == "info" and
                 row[1] == "registry" and
                 row[2] == "people"):
                 players_dict[row[4].strip()] = row[3].strip()

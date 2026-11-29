@@ -70,16 +70,50 @@
  - Created the folder `Dataset_Functions`, such that future Streamlit and other folders will not get messed up
 - Kept the shared path module at the repository root while grouping the dataset scripts in `Dataset_Functions`.
 
-## Current file tree:
+## 2026-11-25
+  - Changed file names
+  
+## Current file tree as of last update:
 
+## 206-11-28
+  - Renamed files once more, reordered the file structure to beter facilitate streamlit + data analysis files, with numbering this time
+  - Created `3_ball_by_ball.py` (partially done), built to get meaningful data from the raw ball by ball registers
+
+## Current file structure as for last update:
+
+```text
 CoverDrive/
 ├── Dataset_Functions/
-│   ├── datasets.py
-│   └── player_table.py
+│   ├── 1_primary_datasets.py
+│   ├── 2_player_datasets.py
+│   └── 3_ball_by_ball.py
 ├── Cleaned datasets/
+│   ├── currency.csv
+│   ├── leagues.csv
+│   ├── merged_auction_data_nf.csv
+│   ├── player_roles.csv
+│   ├── players.csv
+│   └── teams.csv
 ├── Raw datasets/
+│   ├── Ball by ball/
+│   │   ├── BBL/
+│   │   │   ├── BBL_RAW.zip
+│   │   │   └── all_matches_BBL.csv
+│   │   ├── IPL/
+│   │   │   ├── IPL_RAW.zip
+│   │   │   └── all_matches_IPL.csv
+│   │   └── T20B/
+│   │       ├── T20B_RAW.zip
+│   │       └── all_matches_T20B.csv
+│   ├── Player pricing/
+│   │   ├── IPLPlayerAuctionData.csv
+│   │   ├── IPL_Auction_2023_Sold_Player.csv
+│   │   └── IPL_Auction_2024_Sold_Player.csv
+│   └── Player register/
+│       └── people register.csv
 ├── functions.py
 ├── .gitignore
 ├── LICENSE
 ├── README.md
 └── changelog.md
+```

@@ -6,8 +6,7 @@
 # 4. Output the cleaned datasets to cleaned datasets folder#
 # Used AI to comment some pieces of code and refactor the long code lines. I'll fight u if you say it makes me a bad programmer
 # This will also import subprocess and sys files to execute player extraction as soon as the first part of datasets is done
-import sys
-import time, subprocess
+import sys, time, subprocess
 from pathlib import Path
 import pandas as pd
 
@@ -285,10 +284,13 @@ print("- player_roles.csv - dimension table for player roles")
 print("- currency.csv - dimension table for currency types")
 print("- merged_auction_data_nf.csv - merged auction data")
 
-print("Getting ready for stage 2, player extraction - Expect my arrival, worm")
-time.sleep(2)
-print("Commencing...")
 
-subprocess.run(
-    [sys.executable, str(Path(__file__).resolve().with_name("player_table.py"))],
-    check=True)
+run = input("Commence Player extraction? (Y/N) ").strip().lower()
+if run in ("y", "yes"):
+    print("Getting ready for stage 2, player extraction - Expect my arrival, worm")
+    time.sleep(2)
+    print("Commencing...")
+    script = Path(__file__).resolve().with_name("2_player_datasets.py")
+    subprocess.run([sys.executable, str(script)], check=True)
+else:
+    print("Understood. Commence stage 2 when ready")
