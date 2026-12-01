@@ -1,4 +1,4 @@
-Auction_ID,Player,Role_ID,Amount,Team_ID,Year
+Auction_Id,Player,Role_Id,Amount,Team_Id,Year
 1,Aaron Finch,1,40000000,13,2014
 2,Aaron Finch,1,32000000,7,2015
 3,Aaron Finch,1,10000000,3,2016

@@ -1,4 +1,4 @@
-Player_ID,Cricsheet_Name
+Player_Id,Cricsheet_Name
 1c2a64cd,A Ashish Reddy
 a09eb585,A Ayre
 872b03f7,A Badoni
@@ -643,7 +643,6 @@ a316d663,GC Viljoen
 05de1a5a,GC Wilson
 214f6461,GCH Hill
 776fbf9b,GD Cross
-fef4b937,GD Cross
 c03449e0,GD Elliott
 36e0770d,GD Lloyd
 ee7d0c82,GD McGrath
@@ -988,7 +987,6 @@ c374f37f,JWA Taylor
 ddcd1520,James Middlebrook
 6043dfe7,Jasbir Singh
 d7b3a420,Jaskaran Singh
-ec178b04,Jaskaran Singh
 9c17b4ef,Joe Evans
 9f961c14,Joginder Sharma
 086f5984,Junaid Khan

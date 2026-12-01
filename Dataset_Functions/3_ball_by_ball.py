@@ -23,31 +23,11 @@ for team_name, team_df in zip(names, dfs):
     print(team_df.sample())
     line()
 
-df_ipl["League_ID"] = 1
-df_bbl["League_ID"] = 2
-df_t20b["League_ID"] = 3
-
 df_full = pd.concat([df_ipl, df_bbl, df_t20b], ignore_index=True)
 print("Merge done. Current data structure: \n")
 df_full.info()
 line()
 
-cols_to_drop = [
-    "other_wicket_type",
-    "other_player_dismissed",
-    "fielder_2",
-    "fielder_3",
-    "non_boundary",
-    "venue",
-    "ball", 
-    "penalty"
-]
-
-df_full = df_full.drop(columns=cols_to_drop)
-print("Unwanted Ball-By-Ball records dropped. Current file structure:")
-df_full.info()
-print(df_full.shape)
-line()
 
 zero_fill_cols = ["wides", "noballs", "byes", "legbyes"]
 df_full[zero_fill_cols] = df_full[zero_fill_cols].fillna(0).astype("int64")
@@ -56,8 +36,12 @@ print("Added zeroes to the extras columns")
 df_full["start_date"] = pd.to_datetime(df_full["start_date"])
 
 df_full["season_year"] = df_full["season"].astype(str).str[:4].astype("int64")
+df_full.insert(df_full.columns.get_loc("start_date") + 1, "season_year", df_full.pop("season_year"))
+
 df_full["over_num"] = df_full["actual_delivery"].astype("int64")
-df_full = df_full.drop(columns=["season"])
+
+# Tried to move this. Gave me issue. DO NOT touch. WILL BREAK IF TAMPERED WITH.
+df_full = df_full.drop(columns=["non_boundary"])
 for col in df_full.select_dtypes(include=["object", "string"]).columns:
     df_full[col] = df_full[col].str.split().str.join(" ").astype("string")
 df_full["wicket_type"] = df_full["wicket_type"].astype("category")
@@ -66,3 +50,85 @@ print("Cleaning done. Current shape:")
 df_full.info()
 print(df_full.sample())
 line()
+
+# 1. Load 3NF dimension tables
+df_teams = pd.read_csv(OUTPUT_PATH_CLEANED / "league_teams.csv")
+df_players = pd.read_csv(OUTPUT_PATH_CLEANED / "players.csv")
+
+# 2. Normalize rebranded IPL franchises & county short names to match teams.csv
+team_change_map = {
+    # IPL historical & rebrand mappings
+    "Kings XI Punjab": "Punjab Kings",
+    "Delhi Daredevils": "Delhi Capitals",
+    "Rising Pune Supergiants": "Rising Pune Supergiant",
+    "Royal Challengers Bangalore": "Royal Challengers Bengaluru",
+    "Pune Warriors": "Pune Warriors India",
+    "Deccan Chargers": "Sunrisers Hyderabad",
+    # Use the same names from https://caughtandbowled.com/Cricket/Twenty20 for consistency
+    "Warwickshire": "Birmingham Bears",
+    "Warwickshire Bears": "Birmingham Bears",
+    "Derbyshire": "Derbyshire Falcons",
+    "Hampshire": "Hampshire Hawks",
+    "Kent": "Kent Spitfires",
+    "Lancashire": "Lancashire Lightning",
+    "Leicestershire": "Leicestershire Foxes",
+    "Northamptonshire": "Northamptonshire Steelbacks",
+    "Nottinghamshire": "Notts Outlaws",
+    "Sussex": "Sussex Sharks",
+    "Worcestershire": "Worcestershire Rapids",
+}
+
+df_full[["batting_team", "bowling_team"]] = df_full[["batting_team", "bowling_team"]].replace(team_change_map)
+
+
+cricsheet_name_fix_map = {
+    "NA Saini": "Navdeep Saini",
+    "Arshad Khan (2)": "Arshad Khan",
+    "Josh Brown": "J Brown",
+    "AP Beard": "Aaron Beard",
+    "S Arora": "Salil Arora",
+}
+
+for col in ["striker", "non_striker", "bowler", "player_dismissed", "fielder_1"]:
+    df_full[col] = df_full[col].replace(cricsheet_name_fix_map)
+
+player_map = df_players.set_index("Cricsheet_Name")["Player_Id"]
+df_full["batter_id"] = df_full["striker"].map(player_map)
+df_full["non_striker_id"] = df_full["non_striker"].map(player_map)
+df_full["bowler_id"] = df_full["bowler"].map(player_map)
+df_full["dismissed_player_id"] = df_full["player_dismissed"].map(player_map)
+df_full["fielder_1_id"] = df_full["fielder_1"].map(player_map)
+
+team_map = df_teams.set_index("Team")["Team_Id"]  # Map from 
+df_full["batting_team_id"] = df_full["batting_team"].map(team_map).astype("int64")
+df_full["bowling_team_id"] = df_full["bowling_team"].map(team_map).astype("int64")
+
+cols_to_drop = [
+    "season",
+    "striker",
+    "non_striker",
+    "batting_team",
+    "bowling_team",
+    "bowler",
+    "player_dismissed",
+    "fielder_1",
+    "other_wicket_type",
+    "other_player_dismissed",
+    "fielder_2",
+    "fielder_3",
+    "venue",
+    "ball", 
+    "penalty"
+]
+
+df_full = df_full.drop(columns=cols_to_drop)
+
+df_full.columns = [
+    "_".join(word.capitalize() for word in col.split("_")) 
+    for col in df_full.columns
+]
+
+df_full.to_parquet(OUTPUT_PATH_CLEANED / "ball_by_ball_full.parquet")
+print("Completed! Final shape:")
+print(df_full.shape)
+df_full.info()

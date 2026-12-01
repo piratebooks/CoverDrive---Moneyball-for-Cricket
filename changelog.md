@@ -75,9 +75,19 @@
   
 ## Current file tree as of last update:
 
-## 206-11-28
+## 2026-11-28
   - Renamed files once more, reordered the file structure to beter facilitate streamlit + data analysis files, with numbering this time
   - Created `3_ball_by_ball.py` (partially done), built to get meaningful data from the raw ball by ball registers
+
+## 2026-11-30
+  - Changed all the Columns in outputted CSV files to match Title_Case accross all CSV files present
+  - DO NOT TOUCH non_boundary
+  - Renamed CSV files
+  - Dropped League_ID tag since it invokes transitive dependancy
+  - Mapped the teams (standardized it accross multiple CSV files in accordance to offical names), players (striker, non-striker, etc) by mapping it with `players.csv` and dropped unused columns
+  - Created `ball_by_ball.parquet` file, since its smaller and easier to handle
+  - Updated .gitignore
+  - Used AI to make the `run next step` a modular function, used in both `1_*.py` and `2_*/.py`
 
 ## Current file structure as for last update:
 
@@ -89,11 +99,11 @@ CoverDrive/
 │   └── 3_ball_by_ball.py
 ├── Cleaned datasets/
 │   ├── currency.csv
-│   ├── leagues.csv
-│   ├── merged_auction_data_nf.csv
+│   ├── cricket_leagues.csv
+│   ├── league_teams.csv
+│   ├── merged_auction_data_ipl_only.csv
 │   ├── player_roles.csv
-│   ├── players.csv
-│   └── teams.csv
+│   └── players.csv
 ├── Raw datasets/
 │   ├── Ball by ball/
 │   │   ├── BBL/
@@ -111,6 +121,8 @@ CoverDrive/
 │   │   └── IPL_Auction_2024_Sold_Player.csv
 │   └── Player register/
 │       └── people register.csv
+├── .vscode/
+│   └── settings.json
 ├── functions.py
 ├── .gitignore
 ├── LICENSE

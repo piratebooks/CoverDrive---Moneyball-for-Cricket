@@ -6,13 +6,13 @@
 # 4. Output the cleaned datasets to cleaned datasets folder#
 # Used AI to comment some pieces of code and refactor the long code lines. I'll fight u if you say it makes me a bad programmer
 # This will also import subprocess and sys files to execute player extraction as soon as the first part of datasets is done
-import sys, time, subprocess
+import sys, time
 from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from functions import OUTPUT_PATH_CLEANED, RAW_DATASET_PATH
+from functions import OUTPUT_PATH_CLEANED, RAW_DATASET_PATH, run_next
 main = RAW_DATASET_PATH / "Player pricing" / "IPLPlayerAuctionData.csv"
 to_merge_2023 = RAW_DATASET_PATH / "Player pricing" / "IPL_Auction_2023_Sold_Player.csv"
 to_merge_2024 = RAW_DATASET_PATH / "Player pricing" / "IPL_Auction_2024_Sold_Player.csv"
@@ -20,7 +20,7 @@ to_merge_2024 = RAW_DATASET_PATH / "Player pricing" / "IPL_Auction_2024_Sold_Pla
 # teams for IPL to be created as a dimension table
 teams_data = {
     "Team": [
-        #IPL teams
+        # IPL teams (14)
         "Chennai Super Kings",
         "Delhi Capitals",
         "Gujarat Lions",
@@ -34,6 +34,7 @@ teams_data = {
         "Rising Pune Supergiant",
         "Royal Challengers Bengaluru",
         "Sunrisers Hyderabad",
+        "Kochi Tuskers Kerala",
         # BBL Teams
         "Adelaide Strikers",
         "Brisbane Heat",
@@ -43,7 +44,8 @@ teams_data = {
         "Perth Scorchers",
         "Sydney Sixers",
         "Sydney Thunder",
-        # T20 Blast Teams
+        # T20B teams (Taken from https://caughtandbowled.com/Cricket/Twenty20)
+        "Birmingham Bears",
         "Derbyshire Falcons",
         "Durham",
         "Essex",
@@ -59,13 +61,11 @@ teams_data = {
         "Somerset",
         "Surrey",
         "Sussex Sharks",
-        "Warwickshire Bears",
         "Worcestershire Rapids",
         "Yorkshire",
-        ],
-    "League_ID": [1] * 13 + [2] * 8 + [3] * 18 #Basically, for the first 13 or so rows, put 1, 
-    # follow up by 8 number 2's, and then 18 number 3
-    }
+    ],
+    "League_Id": [1] * 14 + [2] * 8 + [3] * 18 #Basically, for the first 14 or so rows, we put league tag 1 and so forth
+}
 
 
 #same here
@@ -78,7 +78,7 @@ league_data = {
     'Country': ['India', 'Australia', 'England and Wales'],
     'Governing_Body': ['BCCI', 'Cricket Australia', 'ECB'],
     'Year_Origin': [2008, 2011, 2003],
-    'Currency_ID': [1, 2, 3],
+    'Currency_Id': [1, 2, 3],
     'Max_Overseas': [8, 7, 4]
 }
 
@@ -95,8 +95,8 @@ player_role = {
 }
 
 sold_in_currency = {
-    'Currency_code': ['INR', 'AUD', 'GBP'],
-    'Currency_name': ['Indian Rupee', 'Australian Dollar', 'British Pound']
+    'Currency_Code': ['INR', 'AUD', 'GBP'],
+    'Currency_Name': ['Indian Rupee', 'Australian Dollar', 'British Pound']
 }
 
 # Load the main auction history + 2023/2024 records to merge with it
@@ -211,7 +211,9 @@ team_change_map = {
     "Kings XI Punjab": "Punjab Kings",
     "Delhi Daredevils": "Delhi Capitals",
     "Rising Pune Supergiants": "Rising Pune Supergiant",
-    "Royal Challengers Bangalore": "Royal Challengers Bengaluru"
+    "Royal Challengers Bangalore": "Royal Challengers Bengaluru",
+    "Pune Warriors": "Pune Warriors India",
+    "Deccan Chargers": "Sunrisers Hyderabad"
 }
 merge_auction["Team"] = merge_auction["Team"].replace(team_change_map)
 
@@ -228,22 +230,22 @@ print("Getting ready")
 
 # Create the team lookup table: each franchise name is stored once with its primary key.
 df_teams = pd.DataFrame(teams_data)
-df_teams.insert(0, "Team_ID", range(1, len(df_teams) + 1))
+df_teams.insert(0, "Team_Id", range(1, len(df_teams) + 1))
 
-# Save the lookup separately so Team_ID values in the auction data can be interpreted.
-df_teams.to_csv(OUTPUT_PATH_CLEANED / "teams.csv", index=False)
+# Save the lookup separately so Team_Id values in the auction data can be interpreted.
+df_teams.to_csv(OUTPUT_PATH_CLEANED / "league_teams.csv", index=False)
 
 # Replace repeated team names with the matching foreign key from the lookup table.
-team_map = df_teams.set_index("Team")["Team_ID"]
-merge_auction["Team_ID"] = (
+team_map = df_teams.set_index("Team")["Team_Id"]
+merge_auction["Team_Id"] = (
     merge_auction["Team"].map(team_map).astype("int64")
 )
 
 # Stage II - League, but we don't add it to the players auction table. Will break 3NF otherwise
 
 df_leagues = pd.DataFrame(league_data)
-df_leagues.insert(0, "League_ID", range(1, len(df_leagues) + 1))
-df_leagues.to_csv(OUTPUT_PATH_CLEANED / "leagues.csv", index=False)
+df_leagues.insert(0, "League_Id", range(1, len(df_leagues) + 1))
+df_leagues.to_csv(OUTPUT_PATH_CLEANED / "cricket_leagues.csv", index=False)
 
 # Stage III - Remove the unused player origin field
 merge_auction = merge_auction.drop(columns=["Player Origin"])
@@ -251,7 +253,7 @@ merge_auction = merge_auction.drop(columns=["Player Origin"])
 # Also do the same for currency type but we won't add it, since it violates 3NF,
 # Why? Because the league table already has a currency_ID, and its transitive dependancy
 df_currency = pd.DataFrame(sold_in_currency)
-df_currency.insert(0, "Currency_ID", range(1, len(df_currency) + 1))
+df_currency.insert(0, "Currency_Id", range(1, len(df_currency) + 1))
 df_currency.to_csv(OUTPUT_PATH_CLEANED / "currency.csv", index=False)
 
 
@@ -259,21 +261,21 @@ df_currency.to_csv(OUTPUT_PATH_CLEANED / "currency.csv", index=False)
 
 # Create and save the role lookup so role categories have a single definition
 df_roles = pd.DataFrame(player_role)
-df_roles.insert(0, "Role_ID", range(1, len(df_roles) + 1))
+df_roles.insert(0, "Role_Id", range(1, len(df_roles) + 1))
 df_roles.to_csv(OUTPUT_PATH_CLEANED / "player_roles.csv", index=False)
 
 # Replace the repeated role label with its lookup key
-role_map = df_roles.set_index("Role")["Role_ID"]
-merge_auction["Role_ID"] = merge_auction["Role"].map(role_map).astype("int64")
+role_map = df_roles.set_index("Role")["Role_Id"]
+merge_auction["Role_Id"] = merge_auction["Role"].map(role_map).astype("int64")
 merge_auction = merge_auction.drop(columns=["Role"])
 
 # Keep only the needed auction fields with foreign keys replacing the repeated labels
 #This is the final check before outputting
-merge_auction.insert(0, "Auction_ID", range(1, len(merge_auction) + 1))
-cols = ["Auction_ID", "Player", "Role_ID", "Amount", "Team_ID", "Year"]
+merge_auction.insert(0, "Auction_Id", range(1, len(merge_auction) + 1))
+cols = ["Auction_Id", "Player", "Role_Id", "Amount", "Team_Id", "Year"]
 merge_auction = merge_auction[cols]
 # Output the normalized auction table (IPL only so far).
-merge_auction.to_csv(OUTPUT_PATH_CLEANED / "merged_auction_data_nf.csv", index=False)
+merge_auction.to_csv(OUTPUT_PATH_CLEANED / "merged_auction_data_ipl_only.csv", index=False)
 
 
 print("All done - I hope :)")
@@ -285,12 +287,4 @@ print("- currency.csv - dimension table for currency types")
 print("- merged_auction_data_nf.csv - merged auction data")
 
 
-run = input("Commence Player extraction? (Y/N) ").strip().lower()
-if run in ("y", "yes"):
-    print("Getting ready for stage 2, player extraction - Expect my arrival, worm")
-    time.sleep(2)
-    print("Commencing...")
-    script = Path(__file__).resolve().with_name("2_player_datasets.py")
-    subprocess.run([sys.executable, str(script)], check=True)
-else:
-    print("Understood. Commence stage 2 when ready")
+run_next(Path(__file__).resolve().with_name("2_player_datasets.py"))
