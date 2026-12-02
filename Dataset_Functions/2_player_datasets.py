@@ -13,8 +13,9 @@ players_dict = {}
 
 # Scan every Cricsheet *_info.csv file via rglob (recursive) for "info,registry,people" rows, which pair a player's
 # name (row[3]) with their unique ID (row[4]) and store them in players_dict as {player_id: name}
-# Deduplicates automatically since the Cricsheet ID is unique and dictionaries do NOT allow duplicates
-# Tried to get it directly to a csv, but its RAM consuming and much slower 
+# Deduplicates automatically since the Cricsheet ID is unique and dictionaries do NOT allow duplicates. 
+#This will dedeplicate unique Player_Id keys, but not names. Will dedup names further down
+# Tried to get it directly to a csv, but its RAM consuming and much slower
 for info_file in bbb_base_path.rglob("*_info.csv"):
     with open(info_file, "r", encoding="utf-8") as f:
         reader = csv.reader(f)
@@ -24,11 +25,9 @@ for info_file in bbb_base_path.rglob("*_info.csv"):
                 row[2] == "people"):
                 players_dict[row[4].strip()] = row[3].strip()
 
+#Does the conversion of the Dictionary to a DataFrame
+df_players = pd.DataFrame(players_dict.items(), columns=["Player_Id", "Cricsheet_Name"])
 
-df_players = pd.DataFrame(
-    list(players_dict.items()),
-    columns=["Player_Id", "Cricsheet_Name"]
-)
 # Rudimentary data analysis
 print(f"Total unique players extracted: {len(df_players)}")
 print(df_players.head(10))
@@ -48,6 +47,7 @@ print("Ordered by Player Name, done :)")
 df_players.info()
 
 # Quick check to ensure that names are not duplicated either:
+#[] Are important since it tells python, focus exclusively on names. if there are matches, keep the first
 df_players = df_players.drop_duplicates(subset=["Cricsheet_Name"], keep="first", ignore_index=True)
 print("Dropped any name-like duplicates")
 # Output as players.csv

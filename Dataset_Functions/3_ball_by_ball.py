@@ -8,15 +8,16 @@ from functions import RAW_DATASET_PATH, OUTPUT_PATH_CLEANED
 ipl_path = RAW_DATASET_PATH / "Ball by ball" / "IPL" / "all_matches_IPL.csv"
 bbl_path = RAW_DATASET_PATH / "Ball by ball" / "BBL" / "all_matches_BBL.csv"
 t20b_path = RAW_DATASET_PATH / "Ball by ball" / "T20B" / "all_matches_T20B.csv"
+# for the lines
 line = lambda: print("-" * 60)
-
+# low memory loads everything to memory at once so the data type can be figured out
 df_ipl = pd.read_csv(ipl_path, low_memory=False)
 df_bbl = pd.read_csv(bbl_path, low_memory=False)
 df_t20b = pd.read_csv(t20b_path, low_memory=False)
 
 names = ["IPL", "BBL", "T20B"]
 dfs = [df_ipl, df_bbl, df_t20b]
-
+# could use enumerate but zip is better in parallelization
 for team_name, team_df in zip(names, dfs):
     print(f"{team_name} Loaded successfully!")
     team_df.info()
@@ -28,16 +29,21 @@ print("Merge done. Current data structure: \n")
 df_full.info()
 line()
 
-
+# To avoid any mishaps in calculations, for these columns, add zeroes
 zero_fill_cols = ["wides", "noballs", "byes", "legbyes"]
 df_full[zero_fill_cols] = df_full[zero_fill_cols].fillna(0).astype("int64")
 print("Added zeroes to the extras columns")
-
+# Sanity check to ensure the YYYY/MM/DD ISO format is followed (it did)
 df_full["start_date"] = pd.to_datetime(df_full["start_date"])
 
+# Important - for column values like 2017/18, slice the value after its fourth integer, and convert to int64
 df_full["season_year"] = df_full["season"].astype(str).str[:4].astype("int64")
-df_full.insert(df_full.columns.get_loc("start_date") + 1, "season_year", df_full.pop("season_year"))
-
+# Move next to start_date
+df_full.insert(
+    df_full.columns.get_loc("start_date") + 1, "season_year", df_full.pop("season_year")
+)
+# Over num was previosuly 1.1/2.4/3.6 - Too granular
+# Converted to int64 to get 1/2/4/15/17 etc
 df_full["over_num"] = df_full["actual_delivery"].astype("int64")
 
 # Tried to move this. Gave me issue. DO NOT touch. WILL BREAK IF TAMPERED WITH.
@@ -55,7 +61,7 @@ line()
 df_teams = pd.read_csv(OUTPUT_PATH_CLEANED / "league_teams.csv")
 df_players = pd.read_csv(OUTPUT_PATH_CLEANED / "players.csv")
 
-# 2. Normalize rebranded IPL franchises & county short names to match teams.csv
+# 2. Normalize rebranded IPL franchises and county short names to match teams.csv
 team_change_map = {
     # IPL historical & rebrand mappings
     "Kings XI Punjab": "Punjab Kings",
@@ -77,10 +83,12 @@ team_change_map = {
     "Sussex": "Sussex Sharks",
     "Worcestershire": "Worcestershire Rapids",
 }
+#Mapping the new values
+df_full[["batting_team", "bowling_team"]] = df_full[
+    ["batting_team", "bowling_team"]
+].replace(team_change_map)
 
-df_full[["batting_team", "bowling_team"]] = df_full[["batting_team", "bowling_team"]].replace(team_change_map)
-
-
+#Found unmatched names at the end with the help of AI. changed the names to match the ones present in players.csv
 cricsheet_name_fix_map = {
     "NA Saini": "Navdeep Saini",
     "Arshad Khan (2)": "Arshad Khan",
@@ -88,21 +96,25 @@ cricsheet_name_fix_map = {
     "AP Beard": "Aaron Beard",
     "S Arora": "Salil Arora",
 }
-
+#Map the new names - saved me about 800 or so rows
 for col in ["striker", "non_striker", "bowler", "player_dismissed", "fielder_1"]:
     df_full[col] = df_full[col].replace(cricsheet_name_fix_map)
 
+#Set lookup table Cricsheet_Name | Player_ID
 player_map = df_players.set_index("Cricsheet_Name")["Player_Id"]
+#Then map it
 df_full["batter_id"] = df_full["striker"].map(player_map)
 df_full["non_striker_id"] = df_full["non_striker"].map(player_map)
 df_full["bowler_id"] = df_full["bowler"].map(player_map)
 df_full["dismissed_player_id"] = df_full["player_dismissed"].map(player_map)
 df_full["fielder_1_id"] = df_full["fielder_1"].map(player_map)
 
-team_map = df_teams.set_index("Team")["Team_Id"]  # Map from 
+#Same process, but for the teams
+team_map = df_teams.set_index("Team")["Team_Id"]  # Map from
 df_full["batting_team_id"] = df_full["batting_team"].map(team_map).astype("int64")
 df_full["bowling_team_id"] = df_full["bowling_team"].map(team_map).astype("int64")
 
+#Drop the unwanted columns
 cols_to_drop = [
     "season",
     "striker",
@@ -117,17 +129,18 @@ cols_to_drop = [
     "fielder_2",
     "fielder_3",
     "venue",
-    "ball", 
-    "penalty"
+    "ball",
+    "penalty",
 ]
 
 df_full = df_full.drop(columns=cols_to_drop)
 
+#Make all the columns in df_full follow Title_Case structure for consistency
 df_full.columns = [
-    "_".join(word.capitalize() for word in col.split("_")) 
-    for col in df_full.columns
+    "_".join(word.capitalize() for word in col.split("_")) for col in df_full.columns
 ]
 
+#Output as parquet - CSV is about 85mb
 df_full.to_parquet(OUTPUT_PATH_CLEANED / "ball_by_ball_full.parquet")
 print("Completed! Final shape:")
 print(df_full.shape)

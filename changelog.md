@@ -89,6 +89,10 @@
   - Updated .gitignore
   - Used AI to make the `run next step` a modular function, used in both `1_*.py` and `2_*/.py`
 
+## 2026-12-01
+  - Commented `2_player_datasets.py` and `3_ball_by_ball.py`
+  - Refactored the Dictionary to Dataframe line in `2_player_datasets.py`
+
 ## Current file structure as for last update:
 
 ```text
