@@ -97,11 +97,11 @@
   - Added the `run_next` function to file `3_*.py` 
 
 ## 2026-12-05
-  - Added a leaderboard to `4_*.py`
-  - More features
-  - Minor typo changes
+  - Added batter feature engineering and a top-20 run-scorer summary.
+  - The ball-by-ball pipeline now runs feature engineering and saves its full dataset under `Raw datasets/Ball by ball/`.
+  - Added `requirements.txt` file via pipreqs
   
-## Current file structure as of 2026-12-04:
+## Current file structure as of 2026-12-05:
 
 ```text
 CoverDrive/
@@ -112,6 +112,7 @@ CoverDrive/
 │   └── 4_feature_engineering.py
 ├── Cleaned datasets/
 │   ├── batter_features.parquet
+│   ├── batter_summary.csv
 │   ├── currency.csv
 │   ├── cricket_leagues.csv
 │   ├── league_teams.csv
@@ -136,6 +137,7 @@ CoverDrive/
 │   │   └── IPL_Auction_2024_Sold_Player.csv
 │   └── Player register/
 │       └── people register.csv
+├── .gitignore
 ├── functions.py
 ├── LICENSE
 ├── README.md
