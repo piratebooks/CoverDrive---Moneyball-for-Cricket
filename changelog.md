@@ -73,8 +73,6 @@
 ## 2026-11-25
   - Changed file names
   
-## Current file tree as of last update:
-
 ## 2026-11-28
   - Renamed files once more, reordered the file structure to beter facilitate streamlit + data analysis files, with numbering this time
   - Created `3_ball_by_ball.py` (partially done), built to get meaningful data from the raw ball by ball registers
@@ -87,21 +85,33 @@
   - Mapped the teams (standardized it accross multiple CSV files in accordance to offical names), players (striker, non-striker, etc) by mapping it with `players.csv` and dropped unused columns
   - Created `ball_by_ball.parquet` file, since its smaller and easier to handle
   - Updated .gitignore
-  - Used AI to make the `run next step` a modular function, used in both `1_*.py` and `2_*/.py`
+  - Used AI to make the `run_next_step` a modular function, used in both `1_*.py` and `2_*.py`
 
 ## 2026-12-01
   - Commented `2_player_datasets.py` and `3_ball_by_ball.py`
   - Refactored the Dictionary to Dataframe line in `2_player_datasets.py`
 
-## Current file structure as for last update:
+## 2026-12-04
+  - Created `4_feature_engineering.py` with only the fundamental cricket stats
+  - Moved the OG parquet file to `Raw_Datasets` folder
+  - Added the `run_next` function to file `3_*.py` 
+
+## 2026-12-05
+  - Added a leaderboard to `4_*.py`
+  - More features
+  - Minor typo changes
+  
+## Current file structure as of 2026-12-04:
 
 ```text
 CoverDrive/
 ├── Dataset_Functions/
 │   ├── 1_primary_datasets.py
 │   ├── 2_player_datasets.py
-│   └── 3_ball_by_ball.py
+│   ├── 3_ball_by_ball.py
+│   └── 4_feature_engineering.py
 ├── Cleaned datasets/
+│   ├── batter_features.parquet
 │   ├── currency.csv
 │   ├── cricket_leagues.csv
 │   ├── league_teams.csv
@@ -116,19 +126,17 @@ CoverDrive/
 │   │   ├── IPL/
 │   │   │   ├── IPL_RAW.zip
 │   │   │   └── all_matches_IPL.csv
-│   │   └── T20B/
-│   │       ├── T20B_RAW.zip
-│   │       └── all_matches_T20B.csv
+│   │   ├── T20B/
+│   │   │   ├── T20B_RAW.zip
+│   │   │   └── all_matches_T20B.csv
+│   │   └── ball_by_ball_full.parquet
 │   ├── Player pricing/
 │   │   ├── IPLPlayerAuctionData.csv
 │   │   ├── IPL_Auction_2023_Sold_Player.csv
 │   │   └── IPL_Auction_2024_Sold_Player.csv
 │   └── Player register/
 │       └── people register.csv
-├── .vscode/
-│   └── settings.json
 ├── functions.py
-├── .gitignore
 ├── LICENSE
 ├── README.md
 └── changelog.md

@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from functions import RAW_DATASET_PATH, OUTPUT_PATH_CLEANED
+from functions import RAW_DATASET_PATH, OUTPUT_PATH_CLEANED, run_next
 
 ipl_path = RAW_DATASET_PATH / "Ball by ball" / "IPL" / "all_matches_IPL.csv"
 bbl_path = RAW_DATASET_PATH / "Ball by ball" / "BBL" / "all_matches_BBL.csv"
@@ -141,7 +141,9 @@ df_full.columns = [
 ]
 
 #Output as parquet - CSV is about 85mb
-df_full.to_parquet(OUTPUT_PATH_CLEANED / "ball_by_ball_full.parquet")
+df_full.to_parquet(RAW_DATASET_PATH / "Ball by ball" /"ball_by_ball_full.parquet")
 print("Completed! Final shape:")
 print(df_full.shape)
 df_full.info()
+
+run_next(Path(__file__).resolve().with_name("4_feature_engineering.py"))
