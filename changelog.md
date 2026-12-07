@@ -97,11 +97,18 @@
   - Added the `run_next` function to file `3_*.py` 
 
 ## 2026-12-05
-  - Added batter feature engineering and a top-20 run-scorer summary.
-  - The ball-by-ball pipeline now runs feature engineering and saves its full dataset under `Raw datasets/Ball by ball/`.
+  - Added more batter feature engineering and a top-20 run-scorer summary
+  - The ball-by-ball pipeline now runs feature engineering and saves its full dataset under `Raw datasets/Ball by ball/`
   - Added `requirements.txt` file via pipreqs
-  
-## Current file structure as of 2026-12-05:
+
+## 2026-12-07
+ - Generated `requirements.txt` via pip freeze
+ - Compressed `batter_features.parquet`
+ - Renamed some column names
+ - Added BASRA stats
+ - Changed `Non_Boundary_Strike_Rate` to use `Boundary_Runs` instead of 4 - xxx, 6 -xxx
+
+## Current file structure as of last update:
 
 ```text
 CoverDrive/
@@ -141,5 +148,6 @@ CoverDrive/
 ├── functions.py
 ├── LICENSE
 ├── README.md
-└── changelog.md
+├── changelog.md
+└── requirements.txt
 ```
