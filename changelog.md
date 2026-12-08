@@ -101,13 +101,20 @@
   - The ball-by-ball pipeline now runs feature engineering and saves its full dataset under `Raw datasets/Ball by ball/`
   - Added `requirements.txt` file via pipreqs
 
-## 2026-12-07
+## 2026-12-06
  - Generated `requirements.txt` via pip freeze
  - Compressed `batter_features.parquet`
  - Renamed some column names
  - Added BASRA stats
  - Changed `Non_Boundary_Strike_Rate` to use `Boundary_Runs` instead of 4 - xxx, 6 -xxx
 
+## 2026-12-07
+  - Filtered retired players
+  - Added two engineering parquet files:
+    - One for all players (retirees included)
+    - One for the modern, T20 ready players
+  - Created `5_eda.py`, will release once ready
+  - Removed `summary_table.csv`
 ## Current file structure as of last update:
 
 ```text
@@ -116,10 +123,11 @@ CoverDrive/
 │   ├── 1_primary_datasets.py
 │   ├── 2_player_datasets.py
 │   ├── 3_ball_by_ball.py
-│   └── 4_feature_engineering.py
+│   ├── 4_feature_engineering.py
+│   └── 5_eda.py
 ├── Cleaned datasets/
-│   ├── batter_features.parquet
-│   ├── batter_summary.csv
+│   ├── batter_f_all_features.parquet
+│   ├── batter_f_modern.parquet
 │   ├── currency.csv
 │   ├── cricket_leagues.csv
 │   ├── league_teams.csv
