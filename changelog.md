@@ -119,8 +119,11 @@
 ## 2026-12-11
   - Added combined 2025/2026 IPL auction data in `IPL_Auction_2025_2026.csv` (manual effort combined with a deleted .py file)
   - Updated `1_primary_datasets.py` to merge the new auction data and fill missing roles from auction history and debutant mappings
-  - Dropped `Role` and `Player_Origin` together after deriving `Role_Id`
+  - Dropped `Role` and `Player_Origin` deletion after deriving `Role_Id`
   - Created `merged_auction_data_ipl_only.csv`
+  - Added purse share of sold auction value `(sold_amount / team_auction_purse_cap) * 100.round(5)`:
+    - To compensate for my lack of economics knowledge
+    - Cleaner more reproducible code
   
 ## Current file structure as of last update:
 

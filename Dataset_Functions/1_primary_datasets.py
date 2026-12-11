@@ -315,12 +315,32 @@ df_roles.to_csv(OUTPUT_PATH_CLEANED / "player_roles.csv", index=False)
 # Replace the repeated role label with its lookup key
 role_map = df_roles.set_index("Role")["Role_Id"]
 merge_auction["Role_Id"] = merge_auction["Role"].map(role_map).astype("int64")
-merge_auction = merge_auction.drop(columns=["Player_Origin", "Role"]) # Drop both in 1 go
 
 # Keep only the needed auction fields with foreign keys replacing the repeated labels
 #This is the final check before outputting
 merge_auction.insert(0, "Auction_Id", range(1, len(merge_auction) + 1))
-cols = ["Auction_Id", "Player", "Role_Id", "Amount", "Team_Id", "Year"]
+
+season_purse_map = {
+    2013: 67.5,   # $12.5M cap converted at 2013 INR rate
+    2014: 60.0,
+    2015: 63.0,
+    2016: 66.0,
+    2017: 66.0,
+    2018: 80.0,
+    2019: 82.0,
+    2020: 85.0,
+    2021: 85.0,
+    2022: 90.0,
+    2023: 95.0,
+    2024: 100.0,
+    2025: 120.0,
+    2026: 125.0,
+}
+
+merge_auction["Season_Purse_Cap"] = (merge_auction["Year"].map(season_purse_map) * 1e7).astype("int64")
+merge_auction["Player_Purse_Share_Pct"] = (merge_auction["Amount"] / merge_auction["Season_Purse_Cap"])*100
+merge_auction["Player_Purse_Share_Pct"] = merge_auction["Player_Purse_Share_Pct"].round(5)
+cols = ["Auction_Id", "Player", "Role_Id", "Amount", "Team_Id", "Year", "Season_Purse_Cap", "Player_Purse_Share_Pct"]
 merge_auction = merge_auction[cols]
 # Output the normalized auction table (IPL only so far).
 merge_auction.to_csv(OUTPUT_PATH_CLEANED / "merged_auction_data_ipl_only.csv", index=False)
@@ -332,7 +352,7 @@ print("- teams.csv - dimension table for IPL franchises")
 print("- leagues.csv - dimension table for the 3 leagues in scope")
 print("- player_roles.csv - dimension table for player roles")
 print("- currency.csv - dimension table for currency types")
-print("- merged_auction_data_nf.csv - merged auction data")
+print("- merged_auction_data_ipl_only.csv - merged auction data")
 
 
 run_next(Path(__file__).resolve().with_name("2_player_datasets.py"))

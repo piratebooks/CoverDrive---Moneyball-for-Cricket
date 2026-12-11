@@ -25,6 +25,7 @@ A K-Nearest Neighbours (KNN) recommender does the heavy lifting. The user select
 ## Getting Started
 
 1. Clone the repository.
+> **Important:**
 2. Extract the zip files in the following folders before running anything:
    - `raw datasets\ball by ball\BBL`
    - `raw datasets\ball by ball\IPL`
