@@ -115,6 +115,13 @@
     - One for the modern, T20 ready players
   - Created `5_eda.py`, will release once ready
   - Removed `summary_table.csv`
+
+## 2026-12-11
+  - Added combined 2025/2026 IPL auction data in `IPL_Auction_2025_2026.csv` (manual effort combined with a deleted .py file)
+  - Updated `1_primary_datasets.py` to merge the new auction data and fill missing roles from auction history and debutant mappings
+  - Dropped `Role` and `Player_Origin` together after deriving `Role_Id`
+  - Created `merged_auction_data_ipl_only.csv`
+  
 ## Current file structure as of last update:
 
 ```text
@@ -149,7 +156,8 @@ CoverDrive/
 │   ├── Player pricing/
 │   │   ├── IPLPlayerAuctionData.csv
 │   │   ├── IPL_Auction_2023_Sold_Player.csv
-│   │   └── IPL_Auction_2024_Sold_Player.csv
+│   │   ├── IPL_Auction_2024_Sold_Player.csv
+│   │   └── IPL_Auction_2025_2026.csv
 │   └── Player register/
 │       └── people register.csv
 ├── .gitignore

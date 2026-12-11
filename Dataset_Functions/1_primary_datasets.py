@@ -16,6 +16,7 @@ from functions import OUTPUT_PATH_CLEANED, RAW_DATASET_PATH, run_next
 main = RAW_DATASET_PATH / "Player pricing" / "IPLPlayerAuctionData.csv"
 to_merge_2023 = RAW_DATASET_PATH / "Player pricing" / "IPL_Auction_2023_Sold_Player.csv"
 to_merge_2024 = RAW_DATASET_PATH / "Player pricing" / "IPL_Auction_2024_Sold_Player.csv"
+to_merge_2025_2026 = RAW_DATASET_PATH / "Player pricing" / "IPL_Auction_2025_2026.csv"
 
 # teams for IPL to be created as a dimension table
 teams_data = {
@@ -103,10 +104,11 @@ sold_in_currency = {
 df_main = pd.read_csv(main)
 df_2023 = pd.read_csv(to_merge_2023)
 df_2024 = pd.read_csv(to_merge_2024)
-
+df_2025_2026 = pd.read_csv(to_merge_2025_2026)
 print("df_main original shape:", df_main.shape)
 print("df_2023 original shape:", df_2023.shape)
 print("df_2024 original shape:", df_2024.shape)
+print("df_2025_2026 original shape:", df_2025_2026.shape)
 print("-" * 60)
 
 # Clean rows - Drop Nulls
@@ -115,26 +117,29 @@ df_main_cleaned = df_main.dropna(
 ).copy()  # so that the original df_main is not modified
 df_2023_cleaned = df_2023.dropna(subset=["Player"]).copy()
 df_2024_cleaned = df_2024.dropna(subset=["Player"]).copy()
+df_2025_2026_cleaned = df_2025_2026.dropna(subset=["Player"]).copy()
 print("Null values dropped. Current shapes after dropping nulls:")
 print("df_main_cleaned shape:", df_main_cleaned.shape)
 print("df_2023_cleaned shape:", df_2023_cleaned.shape)
 print("df_2024_cleaned shape:", df_2024_cleaned.shape)
-
+print("df_2025_2026_cleaned shape:", df_2025_2026_cleaned.shape)
 print("The primary dataset after cleaning:\n")
 df_main_cleaned.info()
 print("The 2023 supplementary dataset after cleaning:\n")
 df_2023_cleaned.info()
 print("The 2024 supplementary dataset after cleaning:\n")
 df_2024_cleaned.info()
+print("The 2025_2026 supplementary dataset after cleaning:\n")
+df_2025_2026_cleaned.info()
 
 # Use string formating to remove commas and whitespace, then convert to numeric type
-for df in [df_2023_cleaned, df_2024_cleaned]:
+for df in [df_2023_cleaned, df_2024_cleaned, df_2025_2026_cleaned]:
     df["Amount"] = df["Amount"].str.replace(",", "").str.strip()
     df["Amount"] = pd.to_numeric(df["Amount"]).astype("int64")
     print("Data type of Amount column after conversion:", df["Amount"].dtype)
 
 # identify string columns in both datasets to normalize whitespace
-for df in [df_main_cleaned, df_2023_cleaned, df_2024_cleaned]:
+for df in [df_main_cleaned, df_2023_cleaned, df_2024_cleaned, df_2025_2026_cleaned]:
     string_cols = df.select_dtypes(include=["string", "object"]).columns
 
     # Normalize surrounding whitespace before combining the datasets.
@@ -156,6 +161,10 @@ df_2023_cleaned["Year"] = (
 df_2024_cleaned["Year"] = (
     pd.to_numeric(df_2024_cleaned["Year"], errors="coerce").fillna(0).astype("int64")
 )
+
+df_2025_2026_cleaned["Year"] = (
+    pd.to_numeric(df_2025_2026_cleaned["Year"], errors="coerce").fillna(0).astype("int64")
+)
 # ishan porel issue = only bugger with year 0
 df_main_cleaned.loc[
     (df_main_cleaned["Player"] == "Ishan Porel") & (df_main_cleaned["Year"] == 0),
@@ -164,7 +173,7 @@ df_main_cleaned.loc[
 
 # Merge the datasets
 merge_auction = pd.concat(
-    [df_main_cleaned, df_2023_cleaned, df_2024_cleaned], ignore_index=True
+    [df_main_cleaned, df_2023_cleaned, df_2024_cleaned, df_2025_2026_cleaned], ignore_index=True
 )
 
 # Used AI to identifiy player inconsistencies, manually mapped them
@@ -217,6 +226,48 @@ team_change_map = {
 }
 merge_auction["Team"] = merge_auction["Team"].replace(team_change_map)
 
+known_roles = merge_auction[merge_auction["Role"].notna()]
+hist_role_text_map = (
+    known_roles.groupby("Player")["Role"]
+    .agg(lambda s: s.mode().iloc[0])
+    .to_dict()
+)
+
+# 1. Inherit role from 2013–2024 auction history
+merge_auction["Role"] = merge_auction["Role"].fillna(
+    merge_auction["Player"].map(hist_role_text_map)
+)
+
+# 2. Fill new 2025/2026 debutants & keepers
+NEW_DEBUTANT_ROLES = {
+    "Josh Inglis": "Wicketkeeper",
+    "Jordan Cox": "Wicketkeeper",
+    "Kartik Sharma": "Wicketkeeper",
+    "Mukul Choudhary": "Wicketkeeper",
+    "Tejasvi Singh": "Wicketkeeper",
+    "Salil Arora": "Wicketkeeper",
+    "Pathum Nissanka": "Batsman",
+    "Ben Duckett": "Batsman",
+    "Jake Fraser-McGurk": "Batsman",
+    "Priyansh Arya": "Batsman",
+    "Vaibhav Suryavanshi": "Batsman",
+    "Prashant Veer": "All-Rounder",
+    "Matthew Short": "All-Rounder",
+    "Cooper Connolly": "All-Rounder",
+    "Jack Edwards": "All-Rounder",
+    "Zak Foulkes": "All-Rounder",
+    "Auqib Dar": "Bowler",
+    "Matheesha Pathirana": "Bowler",
+    "Luke Wood": "Bowler",
+    "Jacob Duffy": "Bowler",
+    "Prithviraj Yarra": "Bowler",
+}
+merge_auction["Role"] = merge_auction["Role"].fillna(
+    merge_auction["Player"].map(NEW_DEBUTANT_ROLES)
+)
+
+# 3. Fallback for remaining uncapped ₹30L buys so Stage IV .astype("int64") never crashes
+merge_auction["Role"] = merge_auction["Role"].fillna("All-Rounder")
 
 print("Merge done!")
 
@@ -247,9 +298,6 @@ df_leagues = pd.DataFrame(league_data)
 df_leagues.insert(0, "League_Id", range(1, len(df_leagues) + 1))
 df_leagues.to_csv(OUTPUT_PATH_CLEANED / "cricket_leagues.csv", index=False)
 
-# Stage III - Remove the unused player origin field
-merge_auction = merge_auction.drop(columns=["Player Origin"])
-
 # Also do the same for currency type but we won't add it, since it violates 3NF,
 # Why? Because the league table already has a currency_ID, and its transitive dependancy
 df_currency = pd.DataFrame(sold_in_currency)
@@ -267,7 +315,7 @@ df_roles.to_csv(OUTPUT_PATH_CLEANED / "player_roles.csv", index=False)
 # Replace the repeated role label with its lookup key
 role_map = df_roles.set_index("Role")["Role_Id"]
 merge_auction["Role_Id"] = merge_auction["Role"].map(role_map).astype("int64")
-merge_auction = merge_auction.drop(columns=["Role"])
+merge_auction = merge_auction.drop(columns=["Player_Origin", "Role"]) # Drop both in 1 go
 
 # Keep only the needed auction fields with foreign keys replacing the repeated labels
 #This is the final check before outputting
