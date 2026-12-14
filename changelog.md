@@ -124,7 +124,12 @@
   - Added purse share of sold auction value `(sold_amount / team_auction_purse_cap) * 100.round(5)`:
     - To compensate for my lack of economics knowledge
     - Cleaner more reproducible code
-  
+
+## 2026-12-14
+  - 3NF'd the purse values
+  - Created new CSV file `max_ipl_purse.csv` that links purse caps to currencies
+  - Made the code a bit more readable
+  - Major update coming!!
 ## Current file structure as of last update:
 
 ```text
@@ -141,6 +146,7 @@ CoverDrive/
 │   ├── currency.csv
 │   ├── cricket_leagues.csv
 │   ├── league_teams.csv
+│   ├── max_ipl_purse.csv
 │   ├── merged_auction_data_ipl_only.csv
 │   ├── player_roles.csv
 │   └── players.csv

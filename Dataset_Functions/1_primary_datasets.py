@@ -1,18 +1,21 @@
-#THIS FILE WILL: 
+# THIS FILE WILL:
 # 1. Merge the auction Datasets after cleaning
-# 2. Create dimension tables for franchises, leagues, currency, teams and player roles
+# 2. Create dimension tables for franchises, leagues, currency, teams, seaosn_caps and player roles
 # Make my life easier
-# 3. Use some AI to identify player name inconsistencies and normalise them 
+# 3. Use some AI to identify player name inconsistencies and normalise them
 # 4. Output the cleaned datasets to cleaned datasets folder#
 # Used AI to comment some pieces of code and refactor the long code lines. I'll fight u if you say it makes me a bad programmer
 # This will also import subprocess and sys files to execute player extraction as soon as the first part of datasets is done
-import sys, time
+import sys
+import time
 from pathlib import Path
+
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from functions import OUTPUT_PATH_CLEANED, RAW_DATASET_PATH, run_next
+
 main = RAW_DATASET_PATH / "Player pricing" / "IPLPlayerAuctionData.csv"
 to_merge_2023 = RAW_DATASET_PATH / "Player pricing" / "IPL_Auction_2023_Sold_Player.csv"
 to_merge_2024 = RAW_DATASET_PATH / "Player pricing" / "IPL_Auction_2024_Sold_Player.csv"
@@ -65,22 +68,22 @@ teams_data = {
         "Worcestershire Rapids",
         "Yorkshire",
     ],
-    "League_Id": [1] * 14 + [2] * 8 + [3] * 18 #Basically, for the first 14 or so rows, we put league tag 1 and so forth
+    "League_Id": [1] * 14
+    + [2] * 8
+    + [3]
+    * 18,  # Basically, for the first 14 or so rows, we put league tag 1 and so forth
 }
 
 
-#same here
+# same here
 league_data = {
-    'L_Name': [
-        'Indian Premier League',
-        'Big Bash League',
-        'Vitality T20 Blast'],
-    'L_Short': ['IPL', 'BBL', 'The Blast'],
-    'Country': ['India', 'Australia', 'England and Wales'],
-    'Governing_Body': ['BCCI', 'Cricket Australia', 'ECB'],
-    'Year_Origin': [2008, 2011, 2003],
-    'Currency_Id': [1, 2, 3],
-    'Max_Overseas': [8, 7, 4]
+    "L_Name": ["Indian Premier League", "Big Bash League", "Vitality T20 Blast"],
+    "L_Short": ["IPL", "BBL", "The Blast"],
+    "Country": ["India", "Australia", "England and Wales"],
+    "Governing_Body": ["BCCI", "Cricket Australia", "ECB"],
+    "Year_Origin": [2008, 2011, 2003],
+    "Currency_Id": [1, 2, 3],
+    "Max_Overseas": [8, 7, 4],
 }
 
 player_role = {
@@ -91,13 +94,30 @@ player_role = {
         "Wicketkeeper",
         "Wicketkeeper-Batsman",
         "Batting All-Rounder",
-        "Bowling All-Rounder"
+        "Bowling All-Rounder",
     ]
 }
 
 sold_in_currency = {
-    'Currency_Code': ['INR', 'AUD', 'GBP'],
-    'Currency_Name': ['Indian Rupee', 'Australian Dollar', 'British Pound']
+    "Currency_Code": ["INR", "AUD", "GBP"],
+    "Currency_Name": ["Indian Rupee", "Australian Dollar", "British Pound"],
+}
+
+ipl_max_season_purse = {
+    2013: 67.5,  # $12.5M cap converted at 2013 INR rate
+    2014: 60.0,
+    2015: 63.0,
+    2016: 66.0,
+    2017: 66.0,
+    2018: 80.0,
+    2019: 82.0,
+    2020: 85.0,
+    2021: 85.0,
+    2022: 90.0,
+    2023: 95.0,
+    2024: 100.0,
+    2025: 120.0,
+    2026: 125.0,
 }
 
 # Load the main auction history + 2023/2024 records to merge with it
@@ -163,7 +183,9 @@ df_2024_cleaned["Year"] = (
 )
 
 df_2025_2026_cleaned["Year"] = (
-    pd.to_numeric(df_2025_2026_cleaned["Year"], errors="coerce").fillna(0).astype("int64")
+    pd.to_numeric(df_2025_2026_cleaned["Year"], errors="coerce")
+    .fillna(0)
+    .astype("int64")
 )
 # ishan porel issue = only bugger with year 0
 df_main_cleaned.loc[
@@ -173,7 +195,8 @@ df_main_cleaned.loc[
 
 # Merge the datasets
 merge_auction = pd.concat(
-    [df_main_cleaned, df_2023_cleaned, df_2024_cleaned, df_2025_2026_cleaned], ignore_index=True
+    [df_main_cleaned, df_2023_cleaned, df_2024_cleaned, df_2025_2026_cleaned],
+    ignore_index=True,
 )
 
 # Used AI to identifiy player inconsistencies, manually mapped them
@@ -203,15 +226,13 @@ player_name_map = {
     "Ankit Nagendra Sharma": "Ankit Sharma",
     "Mandeep Hardev Singh": "Mandeep Singh",
 }
-merge_auction["Player"] = merge_auction["Player"].replace(
-    player_name_map
-)
+merge_auction["Player"] = merge_auction["Player"].replace(player_name_map)
 # Role inconsistencies changing
 merge_auction["Role"] = merge_auction["Role"].replace(
     {
         "Wicket Keeper": "Wicketkeeper",
         "Wicket-Keeper": "Wicketkeeper",
-        "Batter": "Batsman"
+        "Batter": "Batsman",
     }
 )
 
@@ -222,15 +243,13 @@ team_change_map = {
     "Rising Pune Supergiants": "Rising Pune Supergiant",
     "Royal Challengers Bangalore": "Royal Challengers Bengaluru",
     "Pune Warriors": "Pune Warriors India",
-    "Deccan Chargers": "Sunrisers Hyderabad"
+    "Deccan Chargers": "Sunrisers Hyderabad",
 }
 merge_auction["Team"] = merge_auction["Team"].replace(team_change_map)
 
 known_roles = merge_auction[merge_auction["Role"].notna()]
 hist_role_text_map = (
-    known_roles.groupby("Player")["Role"]
-    .agg(lambda s: s.mode().iloc[0])
-    .to_dict()
+    known_roles.groupby("Player")["Role"].agg(lambda s: s.mode().iloc[0]).to_dict()
 )
 
 # 1. Inherit role from 2013–2024 auction history
@@ -274,7 +293,7 @@ print("Merge done!")
 time.sleep(3)
 print("Getting ready")
 ###############################################################
-############################################################### 
+###############################################################
 #  Aim - 3NF
 # Stage I - Normalise the IPL franchise teams
 
@@ -288,9 +307,7 @@ df_teams.to_csv(OUTPUT_PATH_CLEANED / "league_teams.csv", index=False)
 
 # Replace repeated team names with the matching foreign key from the lookup table.
 team_map = df_teams.set_index("Team")["Team_Id"]
-merge_auction["Team_Id"] = (
-    merge_auction["Team"].map(team_map).astype("int64")
-)
+merge_auction["Team_Id"] = merge_auction["Team"].map(team_map).astype("int64")
 
 # Stage II - League, but we don't add it to the players auction table. Will break 3NF otherwise
 
@@ -304,7 +321,16 @@ df_currency = pd.DataFrame(sold_in_currency)
 df_currency.insert(0, "Currency_Id", range(1, len(df_currency) + 1))
 df_currency.to_csv(OUTPUT_PATH_CLEANED / "currency.csv", index=False)
 
-
+df_ipl_max = pd.DataFrame(
+    list(ipl_max_season_purse.items()), columns=["Year", "Season_Purse_Cap"]
+)
+df_ipl_max.insert(0, "Max_Ipl_Purse_Id", range(1, len(df_ipl_max) + 1))
+df_ipl_max[
+    "Currency_Id"
+] = 1  # All IPL purses are in INR, so we can hardcode this value
+df_ipl_max["League_Id"] = 1 #Hardcode IPL ID
+df_ipl_max = df_ipl_max[["Max_Ipl_Purse_Id", "Year", "League_Id", "Currency_Id", "Season_Purse_Cap"]]
+df_ipl_max.to_csv(OUTPUT_PATH_CLEANED / "max_ipl_purse.csv", index=False)
 # Stage IV - Normalise player role
 
 # Create and save the role lookup so role categories have a single definition
@@ -317,33 +343,37 @@ role_map = df_roles.set_index("Role")["Role_Id"]
 merge_auction["Role_Id"] = merge_auction["Role"].map(role_map).astype("int64")
 
 # Keep only the needed auction fields with foreign keys replacing the repeated labels
-#This is the final check before outputting
+# This is the final check before outputting
 merge_auction.insert(0, "Auction_Id", range(1, len(merge_auction) + 1))
 
-season_purse_map = {
-    2013: 67.5,   # $12.5M cap converted at 2013 INR rate
-    2014: 60.0,
-    2015: 63.0,
-    2016: 66.0,
-    2017: 66.0,
-    2018: 80.0,
-    2019: 82.0,
-    2020: 85.0,
-    2021: 85.0,
-    2022: 90.0,
-    2023: 95.0,
-    2024: 100.0,
-    2025: 120.0,
-    2026: 125.0,
-}
-
-merge_auction["Season_Purse_Cap"] = (merge_auction["Year"].map(season_purse_map) * 1e7).astype("int64")
-merge_auction["Player_Purse_Share_Pct"] = (merge_auction["Amount"] / merge_auction["Season_Purse_Cap"])*100
-merge_auction["Player_Purse_Share_Pct"] = merge_auction["Player_Purse_Share_Pct"].round(5)
-cols = ["Auction_Id", "Player", "Role_Id", "Amount", "Team_Id", "Year", "Season_Purse_Cap", "Player_Purse_Share_Pct"]
+purse_id_map = df_ipl_max.set_index("Year")["Max_Ipl_Purse_Id"]
+merge_auction["Season_Purse_Cap"] = (
+    merge_auction["Year"].map(ipl_max_season_purse) * 1e7
+).astype("int64")
+merge_auction["Player_Purse_Share_Pct"] = (
+    merge_auction["Amount"] / merge_auction["Season_Purse_Cap"]
+) * 100
+merge_auction["Player_Purse_Share_Pct"] = merge_auction["Player_Purse_Share_Pct"].round(
+    5
+)
+merge_auction["Max_Ipl_Purse_Id"] = (
+    merge_auction["Year"].map(purse_id_map).astype("int64")
+)
+cols = [
+    "Auction_Id",
+    "Player",
+    "Role_Id",
+    "Amount",
+    "Team_Id",
+    "Year",
+    "Max_Ipl_Purse_Id",
+    "Player_Purse_Share_Pct",
+]
 merge_auction = merge_auction[cols]
 # Output the normalized auction table (IPL only so far).
-merge_auction.to_csv(OUTPUT_PATH_CLEANED / "merged_auction_data_ipl_only.csv", index=False)
+merge_auction.to_csv(
+    OUTPUT_PATH_CLEANED / "merged_auction_data_ipl_only.csv", index=False
+)
 
 
 print("All done - I hope :)")
@@ -352,6 +382,7 @@ print("- teams.csv - dimension table for IPL franchises")
 print("- leagues.csv - dimension table for the 3 leagues in scope")
 print("- player_roles.csv - dimension table for player roles")
 print("- currency.csv - dimension table for currency types")
+print("- max_ipl_purse.csv - dimension table for IPL purse caps by year")
 print("- merged_auction_data_ipl_only.csv - merged auction data")
 
 
