@@ -130,6 +130,11 @@
   - Created new CSV file `max_ipl_purse.csv` that links purse caps to currencies
   - Made the code a bit more readable
   - Major update coming!!
+## 2026-12-15
+# First push from new laptop (whee!:)
+  - Shortened repetitive code in `1_*.py`
+  - First push from my new PC!
+
 ## Current file structure as of last update:
 
 ```text

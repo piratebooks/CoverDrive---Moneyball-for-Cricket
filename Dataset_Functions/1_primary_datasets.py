@@ -132,34 +132,18 @@ print("df_2025_2026 original shape:", df_2025_2026.shape)
 print("-" * 60)
 
 # Clean rows - Drop Nulls
-df_main_cleaned = df_main.dropna(
-    subset=["Player"]
-).copy()  # so that the original df_main is not modified
-df_2023_cleaned = df_2023.dropna(subset=["Player"]).copy()
-df_2024_cleaned = df_2024.dropna(subset=["Player"]).copy()
-df_2025_2026_cleaned = df_2025_2026.dropna(subset=["Player"]).copy()
-print("Null values dropped. Current shapes after dropping nulls:")
-print("df_main_cleaned shape:", df_main_cleaned.shape)
-print("df_2023_cleaned shape:", df_2023_cleaned.shape)
-print("df_2024_cleaned shape:", df_2024_cleaned.shape)
-print("df_2025_2026_cleaned shape:", df_2025_2026_cleaned.shape)
-print("The primary dataset after cleaning:\n")
-df_main_cleaned.info()
-print("The 2023 supplementary dataset after cleaning:\n")
-df_2023_cleaned.info()
-print("The 2024 supplementary dataset after cleaning:\n")
-df_2024_cleaned.info()
-print("The 2025_2026 supplementary dataset after cleaning:\n")
-df_2025_2026_cleaned.info()
-
+dfs = [df_2023, df_2024, df_main, df_2025_2026]
+for df in dfs:
+    df.drop(columns = ["Player_Origin"], inplace=True)
+    df.dropna(subset=["Player"], inplace = True)
 # Use string formating to remove commas and whitespace, then convert to numeric type
-for df in [df_2023_cleaned, df_2024_cleaned, df_2025_2026_cleaned]:
+for df in [df_2023, df_2024, df_2025_2026]:
     df["Amount"] = df["Amount"].str.replace(",", "").str.strip()
     df["Amount"] = pd.to_numeric(df["Amount"]).astype("int64")
     print("Data type of Amount column after conversion:", df["Amount"].dtype)
 
 # identify string columns in both datasets to normalize whitespace
-for df in [df_main_cleaned, df_2023_cleaned, df_2024_cleaned, df_2025_2026_cleaned]:
+for df in [df_main, df_2023, df_2024, df_2025_2026]:
     string_cols = df.select_dtypes(include=["string", "object"]).columns
 
     # Normalize surrounding whitespace before combining the datasets.
@@ -171,31 +155,19 @@ for df in [df_main_cleaned, df_2023_cleaned, df_2024_cleaned, df_2025_2026_clean
         # This is important for matching player names and team names across datasets
 
 # Make null values NaN, then make it 0, and finally convert the Year column to int64 type for both datasets
-# Tried to make the code 'df_main_cleaned["Year"].fillna(0).astype(int64)', but it just kept breaking for some reason
-df_main_cleaned["Year"] = (
-    pd.to_numeric(df_main_cleaned["Year"], errors="coerce").fillna(0).astype("int64")
-)
-df_2023_cleaned["Year"] = (
-    pd.to_numeric(df_2023_cleaned["Year"], errors="coerce").fillna(0).astype("int64")
-)
-df_2024_cleaned["Year"] = (
-    pd.to_numeric(df_2024_cleaned["Year"], errors="coerce").fillna(0).astype("int64")
-)
-
-df_2025_2026_cleaned["Year"] = (
-    pd.to_numeric(df_2025_2026_cleaned["Year"], errors="coerce")
-    .fillna(0)
-    .astype("int64")
-)
+# Tried to make the code 'df_main["Year"].fillna(0).astype(int64)', but it just kept breaking for some reason
+# FIXED IT BABY WE ARE SO BACK
+for df in dfs:
+    df["Year"] = pd.to_numeric(df["Year"], errors="coerce").fillna(0).astype("int64")
 # ishan porel issue = only bugger with year 0
-df_main_cleaned.loc[
-    (df_main_cleaned["Player"] == "Ishan Porel") & (df_main_cleaned["Year"] == 0),
+df_main.loc[
+    (df_main["Player"] == "Ishan Porel") & (df_main["Year"] == 0),
     "Year",
 ] = 2019
 
 # Merge the datasets
 merge_auction = pd.concat(
-    [df_main_cleaned, df_2023_cleaned, df_2024_cleaned, df_2025_2026_cleaned],
+    [df_main, df_2023, df_2024, df_2025_2026],
     ignore_index=True,
 )
 
@@ -289,9 +261,9 @@ merge_auction["Role"] = merge_auction["Role"].fillna(
 merge_auction["Role"] = merge_auction["Role"].fillna("All-Rounder")
 
 print("Merge done!")
+print("Getting ready")
 
 time.sleep(3)
-print("Getting ready")
 ###############################################################
 ###############################################################
 #  Aim - 3NF
