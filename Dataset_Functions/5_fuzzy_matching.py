@@ -6,7 +6,7 @@ from rapidfuzz import process, fuzz
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from functions import OUTPUT_PATH_CLEANED
 
-df_auction = pd.read_csv(OUTPUT_PATH_CLEANED / "merged_auction_data_ipl_only.csv")
+df_auction = pd.read_csv(OUTPUT_PATH_CLEANED / "merged_auction_data_initial.csv")
 df_players = pd.read_csv(OUTPUT_PATH_CLEANED / "players.csv")
 df_auction = df_auction.rename(columns={"Player": "Auction_Player_Name"})
 print("Datasets loaded!")
