@@ -21,6 +21,10 @@ df_players = df_players.drop_duplicates(subset=["Cricsheet_Name"], keep=False)
 
 print(df_unique_auction.shape)
 
+def log_tier(name, df=df_unique_auction):
+    filled = df["Player_Id"].notna().sum()
+    print(f"{name}: {filled} / {len(df)} matched")
+
 for df, col in [(df_unique_auction, "Auction_Player_Name"), (df_players, "Cricsheet_Name")]:
     df["Full_Cleaned_Name"] = (
         df[col]
@@ -43,6 +47,7 @@ for df, col in [(df_unique_auction, "Auction_Player_Name"), (df_players, "Cricsh
 # TIER 1: EXACT MATCHES
 tier1 = df_players.set_index("Full_Cleaned_Name")["Player_Id"]
 df_unique_auction["Player_Id"] = df_unique_auction["Full_Cleaned_Name"].map(tier1)
+log_tier("Tier 1 (Exact)")
 
 # TIER 2: SPACELESS NAMES (use a copy so df_players stays intact)
 df_players_t2 = df_players.drop_duplicates(subset=["Spaceless_Name"], keep=False)
@@ -50,7 +55,7 @@ tier2 = df_players_t2.set_index("Spaceless_Name")["Player_Id"]
 df_unique_auction["Player_Id"] = df_unique_auction["Player_Id"].fillna(
     df_unique_auction["Spaceless_Name"].map(tier2)
 )
-
+log_tier("Tier 2 (Spaceless)")
 # TIER 3: INITIAL + SURNAME (with full-first-name collision guard)
 df_players_t3 = df_players.drop_duplicates(subset=["Init_Surname"], keep=False)
 t3_id = df_players_t3.set_index("Init_Surname")["Player_Id"]
@@ -68,6 +73,7 @@ clash = (
 df_unique_auction["Player_Id"] = df_unique_auction["Player_Id"].fillna(
     cand_id.where(~clash)
 )
+log_tier("Tier 3 (Initial + Surname)")
 
 # TIER 4: HIGH-CONFIDENCE FUZZY MATCH
 cric_names = df_players["Full_Cleaned_Name"].tolist()
@@ -89,7 +95,13 @@ for idx, row in df_unique_auction[df_unique_auction["Player_Id"].isna()].iterrow
 print(f"\nTier 4 (Fuzzy >= 92) matched: {len(fuzzy_hits)}")
 for auc_name, (cric_name, score) in fuzzy_hits.items():
     print(f"  {auc_name} -> {cric_name} ({score})")
+log_tier("Tier 4 (Fuzzy >= 92)")
 
+
+missing_before_manual = df_unique_auction[df_unique_auction["Player_Id"].isna()]["Auction_Player_Name"].tolist()
+print(f"\nMissing before manual map ({len(missing_before_manual)}):")
+for name in missing_before_manual:
+    print(" ", name)
 # TIER 5: MANUAL OVERRIDES
 manual_id_map = {
     # Overseas stars & veterans
@@ -177,14 +189,32 @@ for name in leftovers:
 
 # MAP BACK TO FULL AUCTION TABLE & SAVE
 final_id_map = df_unique_auction.set_index("Auction_Player_Name")["Player_Id"]
+
+# Clear false Tier-3 collisions (these players are not in players.csv)
+bad_collisions = [
+    "Ansh Patel",
+    "Rajan Kumar",
+    "Ramesh Kumar",
+    "Manan Ajay Sharma",
+    "Mangesh Yadav",
+    "Upendra Singh Yadav",
+]
+df_unique_auction.loc[
+    df_unique_auction["Auction_Player_Name"].isin(bad_collisions), "Player_Id"
+] = None
+
+# MAP BACK TO FULL AUCTION TABLE & SAVE
+final_id_map = df_unique_auction.set_index("Auction_Player_Name")["Player_Id"]
 df_auction["Player_Id"] = df_auction["Auction_Player_Name"].map(final_id_map)
+log_tier("Final Mapped Auction Table", df_auction)
+
 # Drop rows with no Player_Id (unmatched)
-df_auction = df_auction.dropna(subset = ["Player_Id"])
+df_auction = df_auction.dropna(subset=["Player_Id"])
 # Drop Auction_Player_Name since it violates 3NF
-df_auction = df_auction.drop("Auction_Player_Name", axis = 1)
+df_auction = df_auction.drop("Auction_Player_Name", axis=1)
 # Reset Auction_Id
 df_auction["Auction_Id"] = range(1, len(df_auction) + 1)
+df_auction = df_auction[["Auction_Id", "Player_Id", "Role_Id", "Amount", "Team_Id", "Year", "Max_Ipl_Purse_Id", "Player_Purse_Share_Pct"]]
+log_tier("Final Mapped Auction Table (after drop)", df_auction)
 
 df_auction.to_csv(OUTPUT_PATH_CLEANED / "merged_auction_data_final.csv", index=False)
-print(f"\nSaved! Matched {df_auction['Player_Id'].notna().sum()} / {len(df_auction)} auction rows.")
-
