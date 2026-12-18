@@ -1,3 +1,5 @@
+## Creates the first unified ball_by_ball parquet file and saves it to RAW_DATASETS
+
 import sys
 from pathlib import Path
 import pandas as pd
@@ -40,7 +42,7 @@ df_full["start_date"] = pd.to_datetime(df_full["start_date"])
 df_full["season_year"] = df_full["season"].astype(str).str[:4].astype("int64")
 # Move next to start_date
 df_full.insert(
-    df_full.columns.get_loc("start_date") + 1, "season_year", df_full.pop("season_year")
+    df_full.columns.get_loc("start_date") + 1, "season_year", df_full.pop("season_year") # type: ignore
 )
 # Over num was previosuly 1.1/2.4/3.6 - Too granular
 # Converted to int64 to get 1/2/4/15/17 etc
@@ -103,16 +105,24 @@ for col in ["striker", "non_striker", "bowler", "player_dismissed", "fielder_1"]
 #Set lookup table Cricsheet_Name | Player_ID
 player_map = df_players.set_index("Cricsheet_Name")["Player_Id"]
 #Then map it
-df_full["batter_id"] = df_full["striker"].map(player_map)
-df_full["non_striker_id"] = df_full["non_striker"].map(player_map)
-df_full["bowler_id"] = df_full["bowler"].map(player_map)
-df_full["dismissed_player_id"] = df_full["player_dismissed"].map(player_map)
-df_full["fielder_1_id"] = df_full["fielder_1"].map(player_map)
+player_id_columns = {
+    "striker": "batter_id",
+    "non_striker": "non_striker_id",
+    "bowler": "bowler_id",
+    "player_dismissed": "dismissed_player_id",
+    "fielder_1": "fielder_1_id",
+}
+for source_column, id_column in player_id_columns.items():
+    df_full[id_column] = df_full[source_column].map(player_map)
 
 #Same process, but for the teams
 team_map = df_teams.set_index("Team")["Team_Id"]  # Map from
-df_full["batting_team_id"] = df_full["batting_team"].map(team_map).astype("int64")
-df_full["bowling_team_id"] = df_full["bowling_team"].map(team_map).astype("int64")
+team_id_columns = {
+    "batting_team": "batting_team_id",
+    "bowling_team": "bowling_team_id",
+}
+for source_column, id_column in team_id_columns.items():
+    df_full[id_column] = df_full[source_column].map(team_map).astype("int64")
 
 #Drop the unwanted columns
 cols_to_drop = [

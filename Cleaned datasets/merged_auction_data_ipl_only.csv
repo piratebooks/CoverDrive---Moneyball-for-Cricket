@@ -321,8 +321,8 @@ Auction_Id,Player,Role_Id,Amount,Team_Id,Year,Max_Ipl_Purse_Id,Player_Purse_Shar
 320,Ishwar Chandra Pandey,2,15000000,1,2014,2,2.5
 321,Ishwar Chandra Pandey,2,2000000,11,2016,4,0.30303
 322,Isuru Udana,3,5000000,12,2020,8,0.58824
-323,J Suchith,2,3000000,13,2021,9,0.35294
-324,J Suchith,3,1000000,7,2015,3,0.15873
+323,Jagadeesha Suchith,2,3000000,13,2021,9,0.35294
+324,Jagadeesha Suchith,3,1000000,7,2015,3,0.15873
 325,Jacob Oram,3,3750000,7,2013,1,0.55556
 326,Jacques Kallis,3,55000000,5,2014,2,9.16667
 327,Jagadeesha Suchith,2,2000000,13,2022,10,0.22222
@@ -395,7 +395,7 @@ Auction_Id,Player,Role_Id,Amount,Team_Id,Year,Max_Ipl_Purse_Id,Player_Purse_Shar
 394,K.C. Cariappa,2,8000000,9,2016,4,1.21212
 395,K.K. Jiyaz,2,1000000,2,2015,3,0.15873
 396,K.M. Asif,2,2000000,1,2022,10,0.22222
-397,K.S. Bharat,4,20000000,2,2022,10,2.22222
+397,Kona Srikar Bharat,4,20000000,2,2022,10,2.22222
 398,Kagiso Rabada,2,50000000,2,2017,5,7.57576
 399,Kagiso Rabada,2,42000000,2,2018,6,5.25
 400,Kagiso Rabada,2,92500000,9,2022,10,10.27778
@@ -570,8 +570,8 @@ Auction_Id,Player,Role_Id,Amount,Team_Id,Year,Max_Ipl_Purse_Id,Player_Purse_Shar
 569,Moises Henriques,3,42000000,9,2021,9,4.94118
 570,Monu Singh,2,2000000,1,2018,6,0.25
 571,Morne Morkel,2,28000000,5,2014,2,4.66667
-572,Mujeeb Zadran,2,40000000,9,2018,6,5.0
-573,Mujeeb Zadran,2,15000000,13,2021,9,1.76471
+572,Mujeeb Ur Rahman,2,40000000,9,2018,6,5.0
+573,Mujeeb Ur Rahman,2,15000000,13,2021,9,1.76471
 574,Mukesh Choudhary,2,2000000,1,2022,10,0.22222
 575,Munaf Patel,2,3000000,3,2017,5,0.45455
 576,Murali Kartik,2,10000000,9,2014,2,1.66667
@@ -679,7 +679,7 @@ Auction_Id,Player,Role_Id,Amount,Team_Id,Year,Max_Ipl_Purse_Id,Player_Purse_Shar
 678,Prayas Ray Barman,3,15000000,12,2019,7,1.82927
 679,Prerak Mankad,3,2000000,9,2022,10,0.22222
 680,Prince Balwant Rai Singh,3,2000000,7,2020,8,0.23529
-681,Prithvi Raj Yarra,2,2000000,5,2019,7,0.2439
+681,Prithviraj Yarra,2,2000000,5,2019,7,0.2439
 682,Prithvi Shaw,1,12000000,2,2018,6,1.5
 683,Priyam Garg,1,19000000,13,2020,8,2.23529
 684,Priyam Garg,1,2000000,13,2022,10,0.22222
@@ -688,7 +688,7 @@ Auction_Id,Player,Role_Id,Amount,Team_Id,Year,Max_Ipl_Purse_Id,Player_Purse_Shar
 687,Quinton De Kock,4,28000000,12,2018,6,3.5
 688,Quinton De Kock,4,67500000,6,2022,10,7.5
 689,R Samarth,1,2000000,13,2022,10,0.22222
-690,R. Ashwin,3,50000000,10,2022,10,5.55556
+690,Ravichandran Ashwin,3,50000000,10,2022,10,5.55556
 691,R. Sai Kishore,2,2000000,1,2020,8,0.23529
 692,R. Sai Kishore,2,30000000,4,2022,10,3.33333
 693,Sanjay Yadav,3,1000000,5,2017,5,0.15152
@@ -997,7 +997,7 @@ Auction_Id,Player,Role_Id,Amount,Team_Id,Year,Max_Ipl_Purse_Id,Player_Purse_Shar
 996,Joe Root,1,10000000,10,2023,11,1.05263
 997,Joshua Little,2,44000000,4,2023,11,4.63158
 998,K.M. Asif,2,3000000,10,2023,11,0.31579
-999,K.S. Bharat,4,12000000,4,2023,11,1.26316
+999,Kona Srikar Bharat,4,12000000,4,2023,11,1.26316
 1000,Kane Williamson,1,20000000,4,2023,11,2.10526
 1001,Kulwant Khejroliya,2,2000000,5,2023,11,0.21053
 1002,Kunal Rathore,4,2000000,10,2023,11,0.21053
@@ -1072,14 +1072,14 @@ Auction_Id,Player,Role_Id,Amount,Team_Id,Year,Max_Ipl_Purse_Id,Player_Purse_Shar
 1071,Azmatullah Omarzai,3,5000000,4,2024,12,0.5
 1072,Shahrukh Khan,3,74000000,4,2024,12,7.4
 1073,Umesh Yadav,2,58000000,4,2024,12,5.8
-1074,Mujeeb Zadran,2,20000000,5,2024,12,2.0
+1074,Mujeeb Ur Rahman,2,20000000,5,2024,12,2.0
 1075,Manish Pandey,1,5000000,5,2024,12,0.5
 1076,Gus Atkinson,2,10000000,5,2024,12,1.0
 1077,Angkrish Raghuvanshi,1,2000000,5,2024,12,0.2
 1078,Mitchell Starc,2,247500000,5,2024,12,24.75
 1079,Sherfane Rutherford,1,15000000,5,2024,12,1.5
 1080,Ramandeep Singh,3,2000000,5,2024,12,0.2
-1081,K.S. Bharat,4,5000000,5,2024,12,0.5
+1081,Kona Srikar Bharat,4,5000000,5,2024,12,0.5
 1082,Chetan Sakariya,2,5000000,5,2024,12,0.5
 1083,Sakib Hussain,2,2000000,5,2024,12,0.2
 1084,Ashton Turner,1,10000000,6,2024,12,1.0
@@ -1122,7 +1122,7 @@ Auction_Id,Player,Role_Id,Amount,Team_Id,Year,Max_Ipl_Purse_Id,Player_Purse_Shar
 1121,Pat Cummins,3,205000000,13,2024,12,20.5
 1122,Travis Head,1,68000000,13,2024,12,6.8
 1123,Noor Ahmad,2,100000000,1,2025,13,8.33333
-1124,Ravichandaran Ashwin,3,97500000,1,2025,13,8.125
+1124,Ravichandran Ashwin,3,97500000,1,2025,13,8.125
 1125,Devon Conway,1,62500000,1,2025,13,5.20833
 1126,Syed Khaleel Ahmed,2,48000000,1,2025,13,4.0
 1127,Rachin Ravindra,3,40000000,1,2025,13,3.33333
@@ -1161,7 +1161,7 @@ Auction_Id,Player,Role_Id,Amount,Team_Id,Year,Max_Ipl_Purse_Id,Player_Purse_Shar
 1160,Ajay Mandal,3,3000000,2,2025,13,0.25
 1161,Darshan Nalkande,3,3000000,2,2025,13,0.25
 1162,Jos Buttler,4,157500000,4,2025,13,13.125
-1163,Mohammad Siraj,3,122500000,4,2025,13,10.20833
+1163,Mohammed Siraj,2,122500000,4,2025,13,10.20833
 1164,Kagiso Rabada,2,107500000,4,2025,13,8.95833
 1165,Prasidh Krishna,2,95000000,4,2025,13,7.91667
 1166,Washington Sundar,3,32000000,4,2025,13,2.66667

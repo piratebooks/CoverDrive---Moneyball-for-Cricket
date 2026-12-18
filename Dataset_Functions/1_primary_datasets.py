@@ -197,6 +197,14 @@ player_name_map = {
     "Yuzvendra Singh Chahal": "Yuzvendra Chahal",
     "Ankit Nagendra Sharma": "Ankit Sharma",
     "Mandeep Hardev Singh": "Mandeep Singh",
+    "J Suchith": "Jagadeesha Suchith",
+    "K.S. Bharat": "Kona Srikar Bharat",
+    "Mohammad Siraj": "Mohammed Siraj",
+    "Prithvi Raj Yarra": "Prithviraj Yarra",
+    "R. Ashwin": "Ravichandran Ashwin",
+    "Ravichandaran Ashwin": "Ravichandran Ashwin",
+    "Mujeeb Rahman": "Mujeeb Ur Rahman",
+    "Mujeeb Zadran": "Mujeeb Ur Rahman",
 }
 merge_auction["Player"] = merge_auction["Player"].replace(player_name_map)
 # Role inconsistencies changing
@@ -344,7 +352,7 @@ cols = [
 merge_auction = merge_auction[cols]
 # Output the normalized auction table (IPL only so far).
 merge_auction.to_csv(
-    OUTPUT_PATH_CLEANED / "merged_auction_data_ipl_only.csv", index=False
+    OUTPUT_PATH_CLEANED / "merged_auction_data_initial.csv", index=False
 )
 
 

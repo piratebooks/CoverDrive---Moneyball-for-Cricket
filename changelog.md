@@ -131,9 +131,15 @@
   - Made the code a bit more readable
   - Major update coming!!
 ## 2026-12-15
-# First push from new laptop (whee!:)
+  - First push from new laptop (whee!:))
   - Shortened repetitive code in `1_*.py`
   - First push from my new PC!
+
+## 2026-12-18
+   - Implemented `4_fuzzy_matching.py` to fuzzy match auction dataset with player_ID
+   - Used a tier system to match exact matches, partial matches, manual matches, fuzzy matches
+   - Updated `requirements.txt`
+   - Created `merged_auction_data_final.csv`
 
 ## Current file structure as of last update:
 
@@ -144,7 +150,7 @@ CoverDrive/
 │   ├── 2_player_datasets.py
 │   ├── 3_ball_by_ball.py
 │   ├── 4_feature_engineering.py
-│   └── 5_eda.py
+│   └── 5_fuzzy_matching.py
 ├── Cleaned datasets/
 │   ├── batter_f_all_features.parquet
 │   ├── batter_f_modern.parquet
@@ -152,6 +158,7 @@ CoverDrive/
 │   ├── cricket_leagues.csv
 │   ├── league_teams.csv
 │   ├── max_ipl_purse.csv
+│   ├── merged_auction_data_final.csv
 │   ├── merged_auction_data_ipl_only.csv
 │   ├── player_roles.csv
 │   └── players.csv
