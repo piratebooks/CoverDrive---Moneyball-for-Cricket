@@ -136,11 +136,16 @@
   - First push from my new PC!
 
 ## 2026-12-18
-   - Implemented `4_fuzzy_matching.py` to fuzzy match auction dataset with player_ID
-   - Used a tier system to match exact matches, partial matches, manual matches, fuzzy matches
-   - Updated `requirements.txt`
-   - Created `merged_auction_data_final.csv`
+  - Implemented `4_fuzzy_matching.py` to fuzzy match auction dataset with player_ID
+  - Used a tier system to match exact matches, partial matches, manual matches, fuzzy matches
+  - Updated `requirements.txt`
+  - Created `merged_auction_data_final.csv`
 
+## 2026-12-19
+  - Created `6_pricing_prediction.py`
+  - Part 1 - Merge, completed 
+  - Implemented the `run_next` function in `4_*.py`
+  - Added dynamic counter function to show match rate in the funnel in `5_fuzzy_matching`
 ## Current file structure as of last update:
 
 ```text
@@ -150,7 +155,8 @@ CoverDrive/
 │   ├── 2_player_datasets.py
 │   ├── 3_ball_by_ball.py
 │   ├── 4_feature_engineering.py
-│   └── 5_fuzzy_matching.py
+│   ├── 5_fuzzy_matching.py
+│   └── 6_pricing_prediction.py
 ├── Cleaned datasets/
 │   ├── batter_f_all_features.parquet
 │   ├── batter_f_modern.parquet

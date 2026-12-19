@@ -102,7 +102,7 @@ missing_before_manual = df_unique_auction[df_unique_auction["Player_Id"].isna()]
 print(f"\nMissing before manual map ({len(missing_before_manual)}):")
 for name in missing_before_manual:
     print(" ", name)
-# TIER 5: MANUAL OVERRIDES
+# TIER 5: MANUAL OVERRIDES - created using AI
 manual_id_map = {
     # Overseas stars & veterans
     "Aaron Finch": "b8d490fd",             # AJ Finch
@@ -190,7 +190,7 @@ for name in leftovers:
 # MAP BACK TO FULL AUCTION TABLE & SAVE
 final_id_map = df_unique_auction.set_index("Auction_Player_Name")["Player_Id"]
 
-# Clear false Tier-3 collisions (these players are not in players.csv)
+# Clear false Tier-3 collisions (these players are not in players.csv) - found using AI
 bad_collisions = [
     "Ansh Patel",
     "Rajan Kumar",

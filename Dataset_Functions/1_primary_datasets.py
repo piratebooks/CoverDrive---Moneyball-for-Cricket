@@ -363,7 +363,7 @@ print("- leagues.csv - dimension table for the 3 leagues in scope")
 print("- player_roles.csv - dimension table for player roles")
 print("- currency.csv - dimension table for currency types")
 print("- max_ipl_purse.csv - dimension table for IPL purse caps by year")
-print("- merged_auction_data_ipl_only.csv - merged auction data")
+print("- merged_auction_data_initial.csv - merged auction data")
 
 
 run_next(Path(__file__).resolve().with_name("2_player_datasets.py"))

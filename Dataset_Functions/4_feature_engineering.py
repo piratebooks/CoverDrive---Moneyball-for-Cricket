@@ -143,3 +143,5 @@ df_batters.info()
 df_batters = df_batters[df_batters["Last_Year_Played"] >= 2023].reset_index(drop=True)
 df_batters.to_parquet(OUTPUT_PATH_CLEANED / "batter_f_modern.parquet", index=False)
 print("Saved the modern player set!")
+
+run_next(Path(__file__).resolve().with_name("5_fuzzy_matching.py"))
