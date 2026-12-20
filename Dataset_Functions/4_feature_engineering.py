@@ -90,7 +90,8 @@ df_batters["Boundary_Pct"] = (
 df_batters["Dot_Ball_Pct"] = (
     (df_batters["Dot_Balls"] / df_batters["Balls_Faced"]) * 100
 ).round(2)
-
+# It acts as the fallback value to prevent a division-by-zero error (NaN or inf) #
+# whenever a batter has faced zero death-over balls
 df_batters["PP_SR"] = np.where(
     df_batters["Powerplay_Balls"] > 0,
     (df_batters["Powerplay_Runs"] / df_batters["Powerplay_Balls"]) * 100,

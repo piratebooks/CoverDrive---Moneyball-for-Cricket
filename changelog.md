@@ -146,6 +146,10 @@
   - Part 1 - Merge, completed 
   - Implemented the `run_next` function in `4_*.py`
   - Added dynamic counter function to show match rate in the funnel in `5_fuzzy_matching`
+  
+## 2026-12-20
+  - Created part 2 of `6_pricing_prediction.py` - feature columns and value squashing
+  - Commented some code
 ## Current file structure as of last update:
 
 ```text
