@@ -134,7 +134,7 @@ float_cols = df_batters.select_dtypes(include =["float64"]).columns
 df_batters[int_cols] = df_batters[int_cols].astype("int16")
 df_batters[float_cols] = df_batters[float_cols].astype("float32")
 
-df_batters.to_parquet(OUTPUT_PATH_CLEANED / "batter_f_all_features.parquet", index=False)
+df_batters.to_parquet(OUTPUT_PATH_CLEANED / "batter_all_players.parquet", index=False)
 print("Saved Original with retiree dataset! Shape:", df_batters.shape)
 df_batters.info()
 
@@ -142,7 +142,7 @@ df_batters.info()
 #Remove retired players from the mix and keep only the modern players. However, keep a copy of both files
 # With or without retireees just in case
 df_batters = df_batters[df_batters["Last_Year_Played"] >= 2023].reset_index(drop=True)
-df_batters.to_parquet(OUTPUT_PATH_CLEANED / "batter_f_modern.parquet", index=False)
+df_batters.to_parquet(OUTPUT_PATH_CLEANED / "batter_recent_players.parquet", index=False)
 print("Saved the modern player set!")
 
 run_next(Path(__file__).resolve().with_name("5_fuzzy_matching.py"))

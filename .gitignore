@@ -5,3 +5,4 @@ __pycache__/
 .git
 .venv/
 5_eda.py
+/models/

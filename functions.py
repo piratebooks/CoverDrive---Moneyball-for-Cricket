@@ -10,6 +10,7 @@ OUTPUT_PATH_CLEANED = BASE_PATH / "Cleaned datasets"
 
 RAW_DATASET_PATH = BASE_PATH / "Raw datasets"
 
+MODEL_PATH = BASE_PATH / "ML models"
 
 def run_next(script_path: Path) -> None:
     if input("Run next step? (Y/N) ").strip().lower() in ("y", "yes"):

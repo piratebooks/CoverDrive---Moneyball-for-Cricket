@@ -136,7 +136,7 @@
   - First push from my new PC!
 
 ## 2026-12-18
-  - Implemented `4_fuzzy_matching.py` to fuzzy match auction dataset with player_ID
+  - Implemented `5_fuzzy_matching.py` to fuzzy match auction dataset with player_ID
   - Used a tier system to match exact matches, partial matches, manual matches, fuzzy matches
   - Updated `requirements.txt`
   - Created `merged_auction_data_final.csv`
@@ -150,51 +150,57 @@
 ## 2026-12-20
   - Created part 2 of `6_pricing_prediction.py` - feature columns and value squashing
   - Commented some code
-## Current file structure as of last update:
 
+## 2026-12-21
+> Major update here!
+  - Built three prediction models - Random Forest, Ridge, XGBoost and selected the Ridge as the optimal algorithm via `cross_validate`
+  - Saved Ridge model in joblib in `ML Models` folder
+  - > Important: Model offers ballpark estimates rather than precise valuations
+    > since metrics alone can't capture auction-day bidding dynamics and the data itself is heavily skewed
+  - Added new file path for `ML models` to host the .joblib file, accessible via `functions.py`
+  - Foldered the regression models under `Dataset Functions / 6_Regression Models`
+  - Minor typo and comments fixed
+  - Created the final parquet file which holds modern batters with estimated and actual predicted market values for 2027 auction
+  - Updated .gitignore
+  - Updated `requirements.txt`
+  - Chaanged the parquet files' names for better readability at a glance
+  
+## Current file structure as of last update:
 ```text
 CoverDrive/
+├── Cleaned datasets/
+│   ├── batter_all_players.parquet
+│   ├── batter_modern_with_predictions.parquet
+│   ├── batter_recent_players.parquet
+│   ├── cricket_leagues.csv
+│   ├── currency.csv
+│   ├── league_teams.csv
+│   ├── max_ipl_purse.csv
+│   ├── merged_auction_data_final.csv
+│   ├── merged_auction_data_initial.csv
+│   ├── player_roles.csv
+│   └── players.csv
 ├── Dataset_Functions/
+│   ├── 6_Regression Models/
+│   │   ├── 6_pricing_prediction_rf.py
+│   │   ├── 6_pricing_prediction_ridge.py
+│   │   └── 6_pricing_prediction_xgb.py
 │   ├── 1_primary_datasets.py
 │   ├── 2_player_datasets.py
 │   ├── 3_ball_by_ball.py
 │   ├── 4_feature_engineering.py
 │   ├── 5_fuzzy_matching.py
-│   └── 6_pricing_prediction.py
-├── Cleaned datasets/
-│   ├── batter_f_all_features.parquet
-│   ├── batter_f_modern.parquet
-│   ├── currency.csv
-│   ├── cricket_leagues.csv
-│   ├── league_teams.csv
-│   ├── max_ipl_purse.csv
-│   ├── merged_auction_data_final.csv
-│   ├── merged_auction_data_ipl_only.csv
-│   ├── player_roles.csv
-│   └── players.csv
+│   └── 7_model_training.py
+├── ML models/
+│   └── percentage_model.joblib
 ├── Raw datasets/
 │   ├── Ball by ball/
-│   │   ├── BBL/
-│   │   │   ├── BBL_RAW.zip
-│   │   │   └── all_matches_BBL.csv
-│   │   ├── IPL/
-│   │   │   ├── IPL_RAW.zip
-│   │   │   └── all_matches_IPL.csv
-│   │   ├── T20B/
-│   │   │   ├── T20B_RAW.zip
-│   │   │   └── all_matches_T20B.csv
-│   │   └── ball_by_ball_full.parquet
 │   ├── Player pricing/
-│   │   ├── IPLPlayerAuctionData.csv
-│   │   ├── IPL_Auction_2023_Sold_Player.csv
-│   │   ├── IPL_Auction_2024_Sold_Player.csv
-│   │   └── IPL_Auction_2025_2026.csv
 │   └── Player register/
-│       └── people register.csv
 ├── .gitignore
+├── changelog.md
 ├── functions.py
 ├── LICENSE
 ├── README.md
-├── changelog.md
 └── requirements.txt
 ```

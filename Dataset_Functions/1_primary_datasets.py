@@ -237,8 +237,8 @@ merge_auction["Role"] = merge_auction["Role"].fillna(
     merge_auction["Player"].map(hist_role_text_map)
 )
 
-# 2. Fill new 2025/2026 debutants & keepers
-NEW_DEBUTANT_ROLES = {
+# 2. Used AI to identify and fill new 2026 debutants and keepers
+new_debutant_roles = {
     "Josh Inglis": "Wicketkeeper",
     "Jordan Cox": "Wicketkeeper",
     "Kartik Sharma": "Wicketkeeper",
@@ -262,10 +262,10 @@ NEW_DEBUTANT_ROLES = {
     "Prithviraj Yarra": "Bowler",
 }
 merge_auction["Role"] = merge_auction["Role"].fillna(
-    merge_auction["Player"].map(NEW_DEBUTANT_ROLES)
+    merge_auction["Player"].map(new_debutant_roles)
 )
 
-# 3. Fallback for remaining uncapped ₹30L buys so Stage IV .astype("int64") never crashes
+# 3. Fallback for remaining uncapped 30L buys so Stage IV .astype("int64") never crashes
 merge_auction["Role"] = merge_auction["Role"].fillna("All-Rounder")
 
 print("Merge done!")
