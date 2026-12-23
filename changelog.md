@@ -153,6 +153,7 @@
 
 ## 2026-12-21
 > Major update here!
+  - Changed 6_pricing prediction into three
   - Built three prediction models - Random Forest, Ridge, XGBoost and selected the Ridge as the optimal algorithm via `cross_validate`
   - Saved Ridge model in joblib in `ML Models` folder
   - > Important: Model offers ballpark estimates rather than precise valuations
@@ -164,6 +165,12 @@
   - Updated .gitignore
   - Updated `requirements.txt`
   - Chaanged the parquet files' names for better readability at a glance
+
+## 2026-12-23
+  - Created and cleaned up the final .parquet file, ensuring readiness for KNN NearestNeighbour
+  - Changed .parquet files name for better readability (again)
+  - Added the 2027 IPL cap value in `max_ipl_purse.csv`
+  - Updated `requirements.txt
   
 ## Current file structure as of last update:
 ```text

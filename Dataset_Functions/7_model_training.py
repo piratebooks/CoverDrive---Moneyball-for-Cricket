@@ -4,7 +4,7 @@ import sys
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from functions import OUTPUT_PATH_CLEANED, MODEL_PATH
-df_players = pd.read_parquet(OUTPUT_PATH_CLEANED / "batter_all_players.parquet")
+df_players = pd.read_parquet(OUTPUT_PATH_CLEANED / "batter_recent_players.parquet") #Update: Turns out I had used the wrong parquet file
 df_auction = pd.read_csv(OUTPUT_PATH_CLEANED / "merged_auction_data_final.csv")
 
 print("Datasets loaded!")
@@ -45,7 +45,7 @@ features = [
     "Non_Boundary_Strike_Rate",
     "BASRA",
     "Sixes_Per_100_Balls",
-    "Innings_Batted"
+    "Innings_Batted",
     ]
 
 print(df_unpriced[features].isna().sum())
@@ -53,9 +53,38 @@ print(df_unpriced[features].isna().sum())
 df_unpriced["Player_Purse_Share_Pct"] = predictor.predict(df_unpriced[features]).clip(min=0).round(2)
 # Prediction line. If the pct is negaative, make it zero
 
-df_final = pd.concat([df_priced, df_unpriced], ignore_index=True)
-print(df_final[["Batter_Id", "Player_Purse_Share_Pct", "Prediction_Source"]].tail(10))
-
-df_final.to_parquet(OUTPUT_PATH_CLEANED / "batter_modern_with_predictions.parquet", index=False)
-
 print(predictor)
+
+df_final = pd.concat([df_priced, df_unpriced], ignore_index=True)
+print(df_final[["Batter_Id", "Player_Purse_Share_Pct", "Prediction_Source"]].sample(10))
+
+
+nulls = df_final.isna().sum()
+print(nulls[nulls > 0])
+
+# I will be:
+    # Cleaning up the unwanted columns after left join
+    # Sorting based on Year
+    # Keeping one row per batsman to avoid V Kohli from 2014 being given to me for 2022 replacement
+    # Getting this ready for the final KNN scaling bit
+cols_to_drop = [
+    "Player_Id",
+    "Auction_Id",
+    "Role_Id",
+    "Team_Id",
+    "Amount",
+    "Max_Ipl_Purse_Id",
+]
+
+df_final = (
+    df_final
+    .drop(columns=cols_to_drop)
+    .sort_values("Year", ascending=True, na_position="first")
+    .drop_duplicates(subset=["Batter_Id"], keep="last")
+    .reset_index(drop=True)
+    .rename(columns={"Year":"Last_Auction_Year"}, errors="raise")
+)
+
+print(df_final.columns)
+print(df_final.shape)
+df_final.to_parquet(OUTPUT_PATH_CLEANED / "knn_ready.parquet")
