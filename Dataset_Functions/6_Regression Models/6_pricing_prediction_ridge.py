@@ -53,7 +53,7 @@ ridge_pipe = make_pipeline(
 
 ridge_model = TransformedTargetRegressor(
     regressor=ridge_pipe,
-    func=np.log1p,
+    func=np.log1p, # Again, only target is the purse share, to reduce skewing
     inverse_func=np.expm1,
 )
 

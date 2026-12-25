@@ -25,7 +25,7 @@ print("df_players:", len(df_players))
 print("After Role_Id filter:", len(merged))
 print("Priced:", len(df_priced), "| Unpriced:", len(df_unpriced))
 print("Role_Id counts before filter:")
-print(pd.merge(df_players, df_auction, left_on="Batter_Id", right_on="Player_Id", how="left")["Role_Id"].value_counts(dropna=False))
+print(merged["Role_Id"].value_counts(dropna=False)) #The large NaN numbers are simply players from the other leagues
 
 df_priced["Prediction_Source"] = "Actual"
 df_unpriced["Prediction_Source"] = "Ridge Regression"

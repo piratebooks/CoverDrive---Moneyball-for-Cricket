@@ -62,7 +62,6 @@ df_batters = df_ball.groupby("Batter_Id", as_index=False).agg(
 
 # Removing batters without more thn 20 overs faced. Just to avoid crazy strike rates, absymal boundary rates and such:
 df_batters = df_batters[df_batters["Balls_Faced"] >= 120].reset_index(drop=True)
-#Remove retired players and keep only players active in the dataset since 2023
 
 df_batters = df_batters.copy()  # New df since it seemed to still use the old dataframe
 
@@ -141,6 +140,7 @@ df_batters.info()
 
 #Remove retired players from the mix and keep only the modern players. However, keep a copy of both files
 # With or without retireees just in case
+#Remove retired players and keep only players active in the dataset since 2023
 df_batters = df_batters[df_batters["Last_Year_Played"] >= 2023].reset_index(drop=True)
 df_batters.to_parquet(OUTPUT_PATH_CLEANED / "batter_recent_players.parquet", index=False)
 print("Saved the modern player set!")

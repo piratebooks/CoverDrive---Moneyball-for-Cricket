@@ -171,16 +171,18 @@
   - Changed .parquet files name for better readability (again)
   - Added the 2027 IPL cap value in `max_ipl_purse.csv`
   - Updated `requirements.txt
-  
-## Current file structure as of last update:
+
+## 2026-12-25
+  - Added some supporting comments for explaination
+## Current file structure
 ```text
 CoverDrive/
 ├── Cleaned datasets/
 │   ├── batter_all_players.parquet
-│   ├── batter_modern_with_predictions.parquet
 │   ├── batter_recent_players.parquet
 │   ├── cricket_leagues.csv
 │   ├── currency.csv
+│   ├── knn_ready.parquet
 │   ├── league_teams.csv
 │   ├── max_ipl_purse.csv
 │   ├── merged_auction_data_final.csv
