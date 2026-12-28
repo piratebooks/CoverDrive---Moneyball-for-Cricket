@@ -4,14 +4,14 @@ import sys
 import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from functions import OUTPUT_PATH_CLEANED, MODEL_PATH
-df_players = pd.read_parquet(OUTPUT_PATH_CLEANED / "batter_recent_players.parquet") #Update: Turns out I had used the wrong parquet file
-df_auction = pd.read_csv(OUTPUT_PATH_CLEANED / "merged_auction_data_final.csv")
+df_batters = pd.read_parquet(OUTPUT_PATH_CLEANED / "batter_recent_players.parquet") #Update: Turns out I had used the wrong parquet file
+df_auction_data = pd.read_csv(OUTPUT_PATH_CLEANED / "merged_auction_data_final.csv")
 
 print("Datasets loaded!")
 
 merged = pd.merge(
-    df_players,
-    df_auction,
+    df_batters,
+    df_auction_data,
     left_on="Batter_Id",
     right_on = "Player_Id",
     how="left" # Need to keep ALL the player data but only matching records for auction
@@ -21,7 +21,7 @@ merged = merged[merged["Role_Id"]!=2] # Filter for batters only
 df_priced = merged[merged["Player_Purse_Share_Pct"].notna()] # New df which has PRICED players ONLY
 df_unpriced = merged[merged["Player_Purse_Share_Pct"].isna()] # New df which has UNPRICED players ONLY
 
-print("df_players:", len(df_players))
+print("df_batters:", len(df_batters))
 print("After Role_Id filter:", len(merged))
 print("Priced:", len(df_priced), "| Unpriced:", len(df_unpriced))
 print("Role_Id counts before filter:")
@@ -84,7 +84,29 @@ df_final = (
     .reset_index(drop=True)
     .rename(columns={"Year":"Last_Auction_Year"}, errors="raise")
 )
+# Final modifications:
+    # Get Player names from players.csv
+    # Remove redundant id's
+    # Output the final parquet file before KNN and Streamlit
+    # Probably not needed in terms of steps but what the heck
+df_player_names = pd.read_csv(OUTPUT_PATH_CLEANED / "players.csv")
 
-print(df_final.columns)
-print(df_final.shape)
-df_final.to_parquet(OUTPUT_PATH_CLEANED / "knn_ready.parquet")
+df_final_merged = pd.merge(
+    df_final,
+    df_player_names,
+    left_on="Batter_Id",
+    right_on="Player_Id",
+    how="inner"
+)
+
+cols = ["Player_Purse_Share_Pct", "Last_Auction_Year"]
+df_final_merged[cols] = df_final_merged[cols].astype("float32")
+df_final_merged = df_final_merged.drop(columns=["Batter_Id"])
+
+last_two = df_final_merged.columns[-2:].tolist()
+rest = df_final_merged.columns[:-2].tolist()
+df_final_merged = df_final_merged[last_two + rest] # column redordering
+
+print(df_final_merged.info())
+
+df_final_merged.to_parquet(OUTPUT_PATH_CLEANED / "knn_ready.parquet")

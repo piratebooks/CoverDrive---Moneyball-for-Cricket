@@ -79,7 +79,7 @@ rf = RandomForestRegressor(
 rf_regressor = TransformedTargetRegressor(
     regressor=rf,
     func=np.log1p, # Does the log1p automatically. Remember, this only targets the `purse_share_pct`
-    # Why not use StandardScalar on them? Because it doesnt cover th huge gaps while log1/exp1m squishes and stretches the values tother
+    # Why not use StandardScalar on them? Because it doesnt cover the huge gaps while log1/exp1m squishes and stretches the values together
     inverse_func=np.expm1 # Unsquahes as well
 )
 # cross_val_score works only for single metrics (cross_validate lets us track MAE + R2 + train scores together)
