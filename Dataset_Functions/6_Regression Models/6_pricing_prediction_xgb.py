@@ -34,7 +34,6 @@ feature_cols = [
     "MD_SR",
     "Death_SR",
     "Non_Boundary_Strike_Rate",
-    "BASRA",
     "Sixes_Per_100_Balls",
     "Innings_Batted",
 ]
@@ -70,7 +69,7 @@ scores = cross_validate(
     X,
     y,
     groups=auction_group,
-    cv=GroupKFold(n_splits=5),
+    cv=GroupKFold(n_splits=10),
     scoring=["neg_mean_absolute_error", "r2"],
     return_train_score=True,
 )

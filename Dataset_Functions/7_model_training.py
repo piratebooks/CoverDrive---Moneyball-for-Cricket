@@ -43,7 +43,6 @@ features = [
     "MD_SR",
     "Death_SR",
     "Non_Boundary_Strike_Rate",
-    "BASRA",
     "Sixes_Per_100_Balls",
     "Innings_Batted",
     ]
